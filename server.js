@@ -1,7 +1,11 @@
 // Krillion Puffer Party: a join-code, turn-based hot-potato trivia game with rarity scoring and lives. No dependencies: run `node server.js`.
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), crypto = require("crypto");
 let PORT = Number(process.env.PORT) || 80; // port 80 gives a short join link; falls back to 3000 if 80 is busy
+<<<<<<< HEAD
+const MAX_TEAMS = 6, ANSWER_SECONDS = 25;
+=======
 const MAX_TEAMS = 6, TURN_SECONDS = 15, START_LIVES = 2, BREAK_SECONDS = 10, MAX_STRIKES = 2; // MAX_STRIKES: hearts lost (by anyone) that end a question // each player gets TURN_SECONDS to name an unused answer
+>>>>>>> 399008c338ec27fa3e2dac889e3d22a6d5126583
 const PUB = path.join(__dirname, "public");
 const load = () => JSON.parse(fs.readFileSync(path.join(__dirname, "questions.json"), "utf8")); // re-read for each new room
 const rooms = new Map();
@@ -33,6 +37,33 @@ function newCode() {
   return s;
 }
 function view(r) {
+<<<<<<< HEAD
+  return {
+    now: Date.now(), code: r.code, phase: r.phase, q: r.q, total: r.data.questions.length, tiers: r.data.tiers,
+    prompt: r.phase === "question" || r.phase === "reveal" ? r.data.questions[r.q].prompt : null,
+    endsAt: r.endsAt, results: r.results,
+    teams: [...r.teams.values()].map(t => ({ id: t.id, name: t.name, score: t.score, answered: r.answers.has(t.id) })),
+  };
+}
+function push(r) { const m = `data: ${JSON.stringify(view(r))}\n\n`; for (const c of r.clients) c.write(m); }
+function startQuestion(r) {
+  r.phase = "question"; r.answers = new Map(); r.results = []; r.endsAt = Date.now() + ANSWER_SECONDS * 1000;
+  clearTimeout(r.timer); r.timer = setTimeout(() => reveal(r), ANSWER_SECONDS * 1000 + 300);
+  push(r);
+}
+function reveal(r) {
+  if (r.phase !== "question") return;
+  clearTimeout(r.timer);
+  const q = r.data.questions[r.q];
+  r.results = [...r.teams.values()].map(t => {
+    const text = r.answers.get(t.id) || "";
+    const a = findAnswer(q, text), tier = a ? a.tier : null;
+    const points = tier ? r.data.tiers[tier].points : 0;
+    t.score += points;
+    return { teamId: t.id, name: t.name, text, tier, points, label: tier ? r.data.tiers[tier].label : text ? "Not on the list" : "No answer" };
+  }).sort((x, y) => y.points - x.points);
+  r.phase = "reveal"; r.endsAt = 0; push(r);
+=======
   const inQ = r.phase === "question" || r.phase === "reveal", q = inQ ? r.data.questions[r.q] : null;
   // scores are hidden during the last question and its break; the final screen reveals them
   const hide = inQ && r.q === r.data.questions.length - 1, hp = p => hide ? null : p;
@@ -104,6 +135,7 @@ function timeout(r) {
   // a life was lost with more than half the answers already used: the question ends, next player opens the next one
   if (r.used.length * 2 > r.data.questions[r.q].answers.length) { r.turn = nextAlive(r, r.turn).id; return reveal(r, "half"); }
   advance(r);
+>>>>>>> 399008c338ec27fa3e2dac889e3d22a6d5126583
 }
 
 // ---- http ----
@@ -135,7 +167,11 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === "/api/create") {
       let data; try { data = load(); } catch (e) { return send(res, 500, { error: "questions.json is invalid: " + e.message }); }
       const r = { code: newCode(), hostKey: crypto.randomBytes(8).toString("hex"), data, phase: "lobby", q: -1,
+<<<<<<< HEAD
+        teams: new Map(), answers: new Map(), results: [], endsAt: 0, clients: new Set(), timer: null };
+=======
         teams: new Map(), used: [], results: [], ver: 0, turn: null, turnN: 0, strikes: 0, finalAt: 0, last: null, endReason: null, outN: 0, startN: 0, endsAt: 0, clients: new Set(), timer: null };
+>>>>>>> 399008c338ec27fa3e2dac889e3d22a6d5126583
       rooms.set(r.code, r);
       return send(res, 200, { code: r.code, hostKey: r.hostKey, urls: lanUrls() });
     }
@@ -156,6 +192,18 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === "/api/answer") {
       const t = r.teams.get(b.teamId), text = String(b.text || "").trim().slice(0, 80);
       if (!t || r.phase !== "question" || !text) return send(res, 400, { error: "Answers are closed." });
+<<<<<<< HEAD
+      r.answers.set(t.id, text); send(res, 200, { ok: true });
+      return r.answers.size === r.teams.size ? reveal(r) : push(r);
+    }
+    if (u.pathname === "/api/host") {
+      if (b.hostKey !== r.hostKey) return send(res, 403, { error: "Not the host." });
+      if (b.action === "start" && r.phase === "lobby" && r.teams.size) { r.q = 0; startQuestion(r); }
+      else if (b.action === "reveal") reveal(r);
+      else if (b.action === "next" && r.phase === "reveal") {
+        if (r.q + 1 < r.data.questions.length) { r.q++; startQuestion(r); } else { r.phase = "final"; push(r); }
+      }
+=======
       if (r.turn !== t.id) return send(res, 400, { error: "It's not your turn." });
       const q = r.data.questions[r.q], hit = findAnswer(q, text);
       if (!hit) return send(res, 400, { error: "Not on the list. Try another!" });
@@ -174,6 +222,7 @@ const server = http.createServer(async (req, res) => {
       if (b.action === "start" && r.phase === "lobby" && r.teams.size) { r.q = 0; r.startN = r.teams.size; startQuestion(r); }
       else if (b.action === "reveal") reveal(r);
       else if (b.action === "next") nextQuestion(r); // host can skip the countdown
+>>>>>>> 399008c338ec27fa3e2dac889e3d22a6d5126583
       return send(res, 200, { ok: true });
     }
     return send(res, 404, { error: "Unknown endpoint" });
