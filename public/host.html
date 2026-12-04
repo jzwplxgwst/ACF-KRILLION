@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Krillion · Puffer Party</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="stylesheet" href="/style.css"><script src="/puffer.js"></script></head>
-<body><main><div class="brand">ACF KRILLION</div><div class="tag">Puffer Party</div><div id="app" class="mute">Starting…</div></main>
+<title>ACF Krillion Fall 2026 · Puffer Party</title><link rel="icon" type="image/png" href="/favicon.png"><link rel="stylesheet" href="/style.css"><script src="/puffer.js"></script></head>
+<body><main><div class="brand">ACF KRILLION <span class="season">FALL 2026</span></div><div class="tag">Puffer Party</div><div id="app" class="mute">Starting…</div><footer class="credits">Answers provided by Olivier Lew, Mickey Melaku, Michael Wei, Benjamin Ko, James Wong.</footer></main>
 <script>
 let room, state, skew = 0, joinUrl = location.origin;
 const $ = id => document.getElementById(id);
@@ -13,8 +13,7 @@ const act = a => post("/api/host", { code: room.code, hostKey: room.hostKey, act
   room = await post("/api/create", {});
   if (!room.code) { $("app").textContent = room.error || "Could not start a room."; return; }
   joinUrl = ["localhost", "127.0.0.1"].includes(location.hostname) ? (room.urls[0] || location.origin).replace("http://", "") : location.host;
-  const es = new EventSource("/api/events?code=" + room.code);
-  es.onmessage = e => { state = JSON.parse(e.data); skew = state.now - Date.now(); render(); };
+  subscribe(room.code, st => { state = st; render(); });
 })();
 
 const tierKey = s => Object.entries(s.tiers).map(([id, t]) => `<span class="badge t-${id}">${esc(t.label)} ${t.points}</span>`).join(" ");
@@ -24,7 +23,7 @@ function render() {
   const s = state, a = $("app");
   if (s.phase === "lobby") {
     a.innerHTML = `<p>Open <b>${esc(joinUrl)}</b> on your phone and enter</p><div class="code">${s.code}</div>
-      ${arena(s)}<p class="mute">${s.teams.length} of 6 seats taken</p>
+      ${arena(s)}<p class="mute">${s.teams.length} of 8 seats taken</p>
       <p class="mute">Take turns naming answers. Miss your ${s.turnMs / 1000} seconds and lose a life. ${s.maxLives} lives each. Highest score wins!</p><p>${tierKey(s)}</p>
       <button onclick="act('start')" ${s.teams.length ? "" : "disabled"}>Start the party</button>`;
   } else if (s.phase === "question") {

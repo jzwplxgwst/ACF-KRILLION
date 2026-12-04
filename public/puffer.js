@@ -1,5 +1,29 @@
+// Live updates. Uses server-sent events, but falls back to polling when no event arrives (some tunnels/proxies, e.g.
+// Cloudflare quick tunnels, don't pass SSE through). onState(state) fires only when the game state actually changed.
+function subscribe(code, onState) {
+  let es = null, poll = null, got = false, lastVer = -1;
+  const handle = st => {
+    skew = st.now - Date.now(); // keep the clock offset fresh even when nothing changed
+    if (st.ver === lastVer) return;
+    lastVer = st.ver; onState(st);
+  };
+  const startPoll = () => {
+    if (poll) return;
+    if (es) { es.close(); es = null; }
+    const tick = () => fetch("/api/state?code=" + encodeURIComponent(code), { cache: "no-store" }).then(r => r.json()).then(st => { if (!st.error) handle(st); }).catch(() => {});
+    tick(); poll = setInterval(tick, 700);
+  };
+  try {
+    es = new EventSource("/api/events?code=" + encodeURIComponent(code));
+    es.onmessage = e => { got = true; handle(JSON.parse(e.data)); };
+    es.onerror = () => { if (!got) startPoll(); };
+  } catch { startPoll(); }
+  setTimeout(() => { if (!got) startPoll(); }, 1500);
+  return () => { if (es) es.close(); clearInterval(poll); poll = null; es = null; got = true; };
+}
+
 // Shared pufferfish mascot. Inflates as the timer runs down (hot-potato style), pops at zero.
-const PUFFER_COLORS = ["#ffb020", "#ff7a59", "#44e3cf", "#59b0ee", "#ab87f0", "#ff6fa8"];
+const PUFFER_COLORS = ["#ffb020", "#ff7a59", "#44e3cf", "#59b0ee", "#ab87f0", "#ff6fa8", "#b6e34a", "#f0e04c"];
 function puffer(color = "#ffb020", cls = "") {
   let spikes = "";
   for (let i = 0; i < 16; i++) {
@@ -18,9 +42,30 @@ function puffer(color = "#ffb020", cls = "") {
 }
 const teamColor = (s, id) => PUFFER_COLORS[[...s.teams].findIndex(t => t.id === id) % PUFFER_COLORS.length] || PUFFER_COLORS[0];
 // Drives the center puffer from the turn countdown: grows, shakes and reddens near zero. Resets every turn.
+// ---- celebrations: a burst for a "One in a Krillion" answer, a smaller one for an earned extra life ----
+let _celebrated = 0;
+function celebrate(s, skew) {
+  const l = s.last;
+  if (!l || l.kind !== "hit" || l.n === _celebrated) return;
+  _celebrated = l.n;
+  if (Date.now() + skew - l.at > 2500) return; // an old event (page just loaded or reconnected): don't replay it
+  const big = l.tier === "krillion" || /krillion/i.test(l.label || "");
+  if (!big && !l.bonus) return;
+  const el = document.createElement("div");
+  el.className = "burst " + (big ? "gold" : "life");
+  const sparks = Array.from({ length: big ? 34 : 14 }, () => `<i class="spk" style="--x:${Math.random() * 100}%;--d:${(1.6 + Math.random() * 1.4).toFixed(2)}s;--w:${(Math.random() * 0.9).toFixed(2)}s;--z:${(0.6 + Math.random() * 1.1).toFixed(2)}"></i>`).join("");
+  const who = `${esc(l.name)}${l.points != null ? " · +" + l.points : ""}`;
+  el.innerHTML = (big ? '<div class="rays"></div>' : "") + sparks + (big
+    ? `<div class="bcard"><small>ONE IN A KRILLION!</small><b>${esc(l.text)}</b><span>${who}</span>${l.bonus ? '<em>+1 extra life ♥</em>' : ""}</div>`
+    : `<div class="bcard"><small>EXTRA LIFE</small><b>♥</b><span>${esc(l.name)} hit the score bonus!</span></div>`);
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
 let _fs = -1;
 function tickPuffer(state, skew) {
   if (!state) return;
+  celebrate(state, skew);
   const el = document.getElementById("hot"), t = document.getElementById("t");
   const left = Math.max(0, state.endsAt - (Date.now() + skew));
   if (state.phase === "final") { // drives the suspense reveal: re-render whenever the step changes
@@ -48,7 +93,7 @@ const hiddenNote = s => s.scoresHidden ? '<p class="mute">Final question: scores
 function ticker(s) {
   const l = s.last; if (!l) return "";
   return l.kind === "hit"
-    ? `<p class="tick"><b>${esc(l.name)}</b> said <b>${esc(l.text)}</b> <span class="badge t-${l.tier}">${esc(l.label)}</span> ${pts(l.points)}</p>`
+    ? `<p class="tick"><b>${esc(l.name)}</b> said <b>${esc(l.text)}</b> <span class="badge t-${l.tier}">${esc(l.label)}</span> ${pts(l.points)}${l.bonus ? ' <span class="badge life">+1 life ♥</span>' : ""}</p>`
     : `<p class="tick bad"><b>${esc(l.name)}</b> ran out of time and lost a life${l.label === "Eliminated" ? " — eliminated!" : "."}</p>`;
 }
 // answers claimed so far on this question
@@ -63,8 +108,26 @@ function revealList(s) {
   return `<div class="card">${s.results.map(r => `<div class="row"><span><b>${esc(r.text)}</b> <span class="mute">· ${r.by ? esc(teamName(s, r.by)) : "nobody got it"}</span></span>
     <span><span class="badge t-${r.tier}">${esc(r.label)}</span> ${pts(r.points, !!r.by)}</span></div>`).join("")}</div>`;
 }
-// final placing: highest score first (ties: more lives, then went out later)
-const ranking = s => [...s.teams].sort((x, y) => y.score - x.score || y.lives - x.lives || y.out - x.out);
+// final placing: highest score first. Ties: most One in a Krillion answers, then Deep Cut, then Rare, then total correct answers
+// (then, as a last resort, more hearts left, then going out later).
+const tieCriteria = s => [
+  ...(s.tieTiers || []).map(id => ({ get: t => (t.tc || {})[id] || 0, label: ((s.tiers[id] || {}).label || id) + " answers" })),
+  { get: t => t.correct || 0, label: "total correct answers" },
+];
+const ranking = s => {
+  const cr = tieCriteria(s);
+  return [...s.teams].sort((x, y) => {
+    if (y.score !== x.score) return y.score - x.score;
+    for (const c of cr) if (c.get(y) !== c.get(x)) return c.get(y) - c.get(x);
+    return y.lives - x.lives || y.out - x.out;
+  });
+};
+// why `a` is placed above `b` when they have the same score ("" if the scores differ)
+function tieNote(s, a, b) {
+  if (!b || a.score !== b.score) return "";
+  for (const c of tieCriteria(s)) if (c.get(a) !== c.get(b)) return `Tied on ${a.score}. ${esc(a.name)} wins the tie-breaker on ${c.label} (${c.get(a)} vs ${c.get(b)}).`;
+  return a.lives !== b.lives ? `Tied on everything, so ${esc(a.name)} is placed higher for hearts left.` : "";
+}
 
 // ---- suspenseful final reveal: places 4+ together, then 3rd, 2nd, 1st, FINAL_STEP_MS apart (synced to the server clock) ----
 const FINAL_STEP_MS = 4000;
@@ -83,20 +146,20 @@ function finalTitle(s, f, meId) {
 }
 function finalBoard(s, f, meId) {
   return f.top.map((t, i) => f.shown.has(i)
-    ? `<div class="row${f.fresh.has(i) ? " new" : ""}${i === 0 ? " first" : ""}"><span>${i + 1}. ${t.id === meId ? "<b>" + esc(t.name) + "</b>" : esc(t.name)} <span class="lv">${hearts(t.lives, s.maxLives)}</span></span><b>${t.score}</b></div>`
+    ? `<div class="row${f.fresh.has(i) ? " new" : ""}${i === 0 ? " first" : ""}"><span>${i + 1}. ${t.id === meId ? "<b>" + esc(t.name) + "</b>" : esc(t.name)} <span class="lv">${hearts(t.lives, s.maxLives)}</span></span><b>${t.score}</b></div>${tieNote(s, t, f.top[i + 1]) ? `<div class="tiebreak">${tieNote(s, t, f.top[i + 1])}</div>` : ""}`
     : `<div class="row mute"><span>${i + 1}. ???</span><b>?</b></div>`).join("");
 }
 
-// ---- Arena: every team is a shrimp on a rock seat around the puffer (6 seats) ----
+// ---- Arena: every team is a shrimp on a rock seat around the puffer (8 seats) ----
 function shrimp(color) {
   return `<svg class="shrimp" viewBox="0 0 40 48" aria-hidden="true"><path d="M10 7Q3 0 1 9M30 7Q37 0 39 9" stroke="${color}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
     <path d="M20 4c10 0 16 8 12 18-2 5-6 6-6 12H14c0-8-8-8-8-16C6 10 12 4 20 4z" fill="${color}"/>
     <path d="M12 40h16l-3 7H15z" fill="${color}" opacity=".8"/><circle cx="15" cy="16" r="3.4" fill="#fff"/><circle cx="16" cy="16.5" r="1.7" fill="#03121c"/></svg>`;
 }
 function arena(s, meId) {
-  const N = 6, ph = s.phase; let seats = "";
+  const N = 8, ph = s.phase; let seats = "";
   for (let i = 0; i < N; i++) {
-    const a = (-90 + i * 360 / N) * Math.PI / 180, x = 50 + 39 * Math.cos(a), y = 47 + 35 * Math.sin(a), t = s.teams[i];
+    const a = (-90 + i * 360 / N) * Math.PI / 180, x = 50 + 37 * Math.cos(a), y = 47 + 35 * Math.sin(a), t = s.teams[i];
     let inner = '<div class="rock empty"></div><div class="nm">open</div>', cls = "";
     if (t) {
       const turn = ph === "question" && s.turn === t.id, dead = ph !== "lobby" && t.lives <= 0;
