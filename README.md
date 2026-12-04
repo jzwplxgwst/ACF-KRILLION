@@ -43,7 +43,7 @@ Stop the game with `Ctrl+C` in the terminal.
 2. With the game running, open a second terminal and run (use 3000 if the game started on 3000):
 
    ```
-   cloudflared tunnel --url http://localhost:80
+   cloudflared tunnel --url http://localhost/host
    ```
 
 3. It prints a link like `https://random-words.trycloudflare.com`. This changes every time you start the tunnel.
