@@ -1,4 +1,4 @@
-# ACF Krillion: Puffer Party
+# ACF KRILLION FALL 2026: Puffer Party
 
 A turn-based party trivia game for up to 8 teams. A host screen shows the game on a big display, and players join from their phones with a 4-letter room code. Take turns naming answers to a "Name a..." question. If you can't think of one in time, you lose a heart.
 
@@ -43,7 +43,7 @@ Stop the game with `Ctrl+C` in the terminal.
 2. With the game running, open a second terminal and run (use 3000 if the game started on 3000):
 
    ```
-   cloudflared tunnel --url http://localhost/host
+   cloudflared tunnel --url http://localhost:80
    ```
 
 3. It prints a link like `https://random-words.trycloudflare.com`. This changes every time you start the tunnel.
@@ -56,14 +56,16 @@ Keep both terminals open during the game, and close the tunnel with `Ctrl+C` whe
 
 - Teams take turns in the order they joined. On your turn, type an answer that's on the list and that hasn't been used yet. Small typos are forgiven on longer answers.
 - You have 15 seconds per turn. Run out of time and you lose a heart. Everyone starts with 2 hearts. A wrong or already-used answer just lets you try again.
-- Each answer is worth points by rarity: Plankton 10, Schooler 25, Rare 50, Deep Cut 75, One in a Krillion 100.
+- Each answer is worth points by rarity: Plankton 10, Schooler 30, Rare 60, Deep Cut 85, One in a Krillion 100.
+- Reach 600 points and you earn an extra life, once per game. You can never go above your starting 2 hearts, so if you're already at full hearts when you hit 600, the bonus is used up with no effect.
+- Naming a "One in a Krillion" answer triggers a golden celebration on every screen, and earning an extra life shows a heart banner.
 - A question ends when:
   - all the answers have been found (no one loses anything),
   - two hearts have been lost on that question (by anyone), or
   - a heart is lost after more than half of the answers have been used.
 - After a question ends, a 10-second countdown runs and the next question starts automatically. The host can click **Skip wait** to go early, or **Skip question** to end a question.
 - Players with no hearts left are out but can keep watching.
-- On the last question, scores are hidden. The final screen reveals the places one at a time (3rd, then 2nd, then 1st). **Highest score wins.** If only one player has hearts left, the game ends early.
+- On the last question, scores are hidden. The final screen reveals the places one at a time (3rd, then 2nd, then 1st). **Highest score wins.** Ties are broken by (1) most One in a Krillion answers, (2) most Deep Cut answers, (3) most Rare answers, (4) most total correct answers. If that's still level, the player with more hearts left is placed higher. The final screen explains any tie-breaker that was used. If only one player has hearts left, the game ends early.
 
 Reconnecting: if a phone locks or the page refreshes, join again with the same team name and you'll slot back into your seat.
 
@@ -72,16 +74,18 @@ Reconnecting: if a phone locks or the page refreshes, join again with the same t
 **Settings** are at the top of `server.js`:
 
 ```js
-const MAX_TEAMS = 6, TURN_SECONDS = 15, START_LIVES = 2, BREAK_SECONDS = 10, MAX_STRIKES = 2;
+const MAX_TEAMS = 8, TURN_SECONDS = 15, START_LIVES = 2, BREAK_SECONDS = 10, MAX_STRIKES = 2, LIFE_BONUS_POINTS = 600, TIE_TIERS = ["krillion", "deepcut", "rare"];
 ```
 
 | Setting | Meaning |
 | --- | --- |
-| `MAX_TEAMS` | Seats in the room (the arena is drawn for 6, so keep it at 6 or below) |
+| `MAX_TEAMS` | Seats in the room (the arena is drawn for 8, so keep it at 8 or below) |
 | `TURN_SECONDS` | Seconds each player has on their turn |
 | `START_LIVES` | Hearts each player starts with |
 | `BREAK_SECONDS` | Countdown between questions |
 | `MAX_STRIKES` | Hearts lost in one question that end that question |
+| `TIE_TIERS` | Tier names (from `questions.json`) compared in order when scores tie, before total correct answers |
+| `LIFE_BONUS_POINTS` | Score that earns a one-time extra life (never above `START_LIVES`) |
 
 The pause between final-screen reveals is `FINAL_STEP_MS` in `public/puffer.js` (4000 = 4 seconds).
 
@@ -91,7 +95,7 @@ The pause between final-screen reveals is `FINAL_STEP_MS` in `public/puffer.js` 
 {
   "tiers": {
     "plankton": { "label": "Plankton", "points": 10 },
-    "rare": { "label": "Rare", "points": 50 }
+    "rare": { "label": "Rare", "points": 60 }
   },
   "questions": [
     {
@@ -107,7 +111,7 @@ The pause between final-screen reveals is `FINAL_STEP_MS` in `public/puffer.js` 
 
 - `tier` must be one of the names in `tiers`. Rarer answers should go in higher tiers.
 - `aliases` are other accepted spellings or names.
-- Give each question plenty of answers. With 6 players, a list of 5 or 6 runs out quickly.
+- Give each question plenty of answers. With 8 players, a list of 5 or 6 runs out quickly.
 
 ## Troubleshooting
 
@@ -126,3 +130,7 @@ public/play.html  phone view for players
 public/puffer.js  shared pufferfish, arena and screens
 public/style.css  styling
 ```
+
+## Credits
+
+Answers provided by Olivier Lew, Mickey Melaku, Michael Wei, Benjamin Ko, James Wong. (Shown at the bottom of the host screen; edit the text in `public/host.html`.)

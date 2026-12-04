@@ -1,11 +1,7 @@
 // Krillion Puffer Party: a join-code, turn-based hot-potato trivia game with rarity scoring and lives. No dependencies: run `node server.js`.
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), crypto = require("crypto");
 let PORT = Number(process.env.PORT) || 80; // port 80 gives a short join link; falls back to 3000 if 80 is busy
-<<<<<<< HEAD
-const MAX_TEAMS = 6, ANSWER_SECONDS = 25;
-=======
-const MAX_TEAMS = 6, TURN_SECONDS = 15, START_LIVES = 2, BREAK_SECONDS = 10, MAX_STRIKES = 2; // MAX_STRIKES: hearts lost (by anyone) that end a question // each player gets TURN_SECONDS to name an unused answer
->>>>>>> 399008c338ec27fa3e2dac889e3d22a6d5126583
+const MAX_TEAMS = 8, TURN_SECONDS = 15, START_LIVES = 2, BREAK_SECONDS = 10, MAX_STRIKES = 2, LIFE_BONUS_POINTS = 600, TIE_TIERS = ["krillion", "deepcut", "rare"]; // LIFE_BONUS_POINTS: reaching this score earns one extra life (never above START_LIVES). MAX_STRIKES: hearts lost (by anyone) that end a question // each player gets TURN_SECONDS to name an unused answer
 const PUB = path.join(__dirname, "public");
 const load = () => JSON.parse(fs.readFileSync(path.join(__dirname, "questions.json"), "utf8")); // re-read for each new room
 const rooms = new Map();
@@ -37,43 +33,16 @@ function newCode() {
   return s;
 }
 function view(r) {
-<<<<<<< HEAD
-  return {
-    now: Date.now(), code: r.code, phase: r.phase, q: r.q, total: r.data.questions.length, tiers: r.data.tiers,
-    prompt: r.phase === "question" || r.phase === "reveal" ? r.data.questions[r.q].prompt : null,
-    endsAt: r.endsAt, results: r.results,
-    teams: [...r.teams.values()].map(t => ({ id: t.id, name: t.name, score: t.score, answered: r.answers.has(t.id) })),
-  };
-}
-function push(r) { const m = `data: ${JSON.stringify(view(r))}\n\n`; for (const c of r.clients) c.write(m); }
-function startQuestion(r) {
-  r.phase = "question"; r.answers = new Map(); r.results = []; r.endsAt = Date.now() + ANSWER_SECONDS * 1000;
-  clearTimeout(r.timer); r.timer = setTimeout(() => reveal(r), ANSWER_SECONDS * 1000 + 300);
-  push(r);
-}
-function reveal(r) {
-  if (r.phase !== "question") return;
-  clearTimeout(r.timer);
-  const q = r.data.questions[r.q];
-  r.results = [...r.teams.values()].map(t => {
-    const text = r.answers.get(t.id) || "";
-    const a = findAnswer(q, text), tier = a ? a.tier : null;
-    const points = tier ? r.data.tiers[tier].points : 0;
-    t.score += points;
-    return { teamId: t.id, name: t.name, text, tier, points, label: tier ? r.data.tiers[tier].label : text ? "Not on the list" : "No answer" };
-  }).sort((x, y) => y.points - x.points);
-  r.phase = "reveal"; r.endsAt = 0; push(r);
-=======
   const inQ = r.phase === "question" || r.phase === "reveal", q = inQ ? r.data.questions[r.q] : null;
   // scores are hidden during the last question and its break; the final screen reveals them
   const hide = inQ && r.q === r.data.questions.length - 1, hp = p => hide ? null : p;
   return {
-    ver: r.ver, scoresHidden: hide, finalAt: r.finalAt, now: Date.now(), code: r.code, phase: r.phase, q: r.q, total: r.data.questions.length, tiers: r.data.tiers,
+    ver: r.ver, scoresHidden: hide, tieTiers: TIE_TIERS, finalAt: r.finalAt, now: Date.now(), code: r.code, phase: r.phase, q: r.q, total: r.data.questions.length, tiers: r.data.tiers,
     prompt: q ? q.prompt : null, endsAt: r.endsAt, turnMs: TURN_SECONDS * 1000, turn: r.turn, turnN: r.turnN,
     maxLives: START_LIVES, breakMs: BREAK_SECONDS * 1000, left: q ? q.answers.length - r.used.length : 0,
     used: r.used.map(u => ({ ...u.pub, points: hp(u.pub.points) })), last: r.last && { ...r.last, points: hp(r.last.points) },
     results: r.results.map(x => ({ ...x, points: hp(x.points) })), endReason: r.endReason,
-    teams: [...r.teams.values()].map(t => ({ id: t.id, name: t.name, score: hp(t.score), lives: t.lives, out: t.out })),
+    teams: [...r.teams.values()].map(t => ({ id: t.id, name: t.name, score: hp(t.score), tc: hp(t.tc), correct: hp(t.correct), lives: t.lives, out: t.out })),
   };
 }
 function push(r) { r.ver++; const m = `data: ${JSON.stringify(view(r))}\n\n`; for (const c of r.clients) c.write(m); }
@@ -127,7 +96,7 @@ function timeout(r) {
   const t = r.teams.get(r.turn);
   t.lives--;
   if (t.lives <= 0) t.out = ++r.outN;
-  r.last = { teamId: t.id, name: t.name, kind: "timeout", text: "", label: t.lives > 0 ? "Out of time" : "Eliminated", points: 0, tier: null };
+  r.last = { n: ++r.eventN, at: Date.now(), teamId: t.id, name: t.name, kind: "timeout", text: "", label: t.lives > 0 ? "Out of time" : "Eliminated", points: 0, tier: null };
   r.strikes++;
   if (checkOver(r)) return;
   // MAX_STRIKES hearts lost in one question: it ends, next player opens the next one
@@ -135,7 +104,6 @@ function timeout(r) {
   // a life was lost with more than half the answers already used: the question ends, next player opens the next one
   if (r.used.length * 2 > r.data.questions[r.q].answers.length) { r.turn = nextAlive(r, r.turn).id; return reveal(r, "half"); }
   advance(r);
->>>>>>> 399008c338ec27fa3e2dac889e3d22a6d5126583
 }
 
 // ---- http ----
@@ -167,11 +135,7 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === "/api/create") {
       let data; try { data = load(); } catch (e) { return send(res, 500, { error: "questions.json is invalid: " + e.message }); }
       const r = { code: newCode(), hostKey: crypto.randomBytes(8).toString("hex"), data, phase: "lobby", q: -1,
-<<<<<<< HEAD
-        teams: new Map(), answers: new Map(), results: [], endsAt: 0, clients: new Set(), timer: null };
-=======
-        teams: new Map(), used: [], results: [], ver: 0, turn: null, turnN: 0, strikes: 0, finalAt: 0, last: null, endReason: null, outN: 0, startN: 0, endsAt: 0, clients: new Set(), timer: null };
->>>>>>> 399008c338ec27fa3e2dac889e3d22a6d5126583
+        teams: new Map(), used: [], results: [], ver: 0, eventN: 0, turn: null, turnN: 0, strikes: 0, finalAt: 0, last: null, endReason: null, outN: 0, startN: 0, endsAt: 0, clients: new Set(), timer: null };
       rooms.set(r.code, r);
       return send(res, 200, { code: r.code, hostKey: r.hostKey, urls: lanUrls() });
     }
@@ -184,7 +148,7 @@ const server = http.createServer(async (req, res) => {
       if (!t) {
         if (r.phase !== "lobby") return send(res, 400, { error: "That game already started." });
         if (r.teams.size >= MAX_TEAMS) return send(res, 400, { error: `This room is full (${MAX_TEAMS} teams).` });
-        t = { id: crypto.randomBytes(4).toString("hex"), name, score: 0, lives: START_LIVES, out: 0 };
+        t = { id: crypto.randomBytes(4).toString("hex"), name, score: 0, lives: START_LIVES, out: 0, tc: {}, correct: 0 };
         r.teams.set(t.id, t); push(r);
       }
       return send(res, 200, { code: r.code, teamId: t.id, name: t.name });
@@ -192,27 +156,18 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === "/api/answer") {
       const t = r.teams.get(b.teamId), text = String(b.text || "").trim().slice(0, 80);
       if (!t || r.phase !== "question" || !text) return send(res, 400, { error: "Answers are closed." });
-<<<<<<< HEAD
-      r.answers.set(t.id, text); send(res, 200, { ok: true });
-      return r.answers.size === r.teams.size ? reveal(r) : push(r);
-    }
-    if (u.pathname === "/api/host") {
-      if (b.hostKey !== r.hostKey) return send(res, 403, { error: "Not the host." });
-      if (b.action === "start" && r.phase === "lobby" && r.teams.size) { r.q = 0; startQuestion(r); }
-      else if (b.action === "reveal") reveal(r);
-      else if (b.action === "next" && r.phase === "reveal") {
-        if (r.q + 1 < r.data.questions.length) { r.q++; startQuestion(r); } else { r.phase = "final"; push(r); }
-      }
-=======
       if (r.turn !== t.id) return send(res, 400, { error: "It's not your turn." });
       const q = r.data.questions[r.q], hit = findAnswer(q, text);
       if (!hit) return send(res, 400, { error: "Not on the list. Try another!" });
       const idx = q.answers.indexOf(hit);
       if (r.used.some(u => u.idx === idx)) return send(res, 400, { error: "Already used. Try another!" });
       const tier = r.data.tiers[hit.tier];
-      t.score += tier.points;
+      t.score += tier.points; t.correct++; t.tc[hit.tier] = (t.tc[hit.tier] || 0) + 1; // stats for the final tie-breakers
+      // reaching LIFE_BONUS_POINTS (once) earns one extra life, capped at the starting number of lives
+      let bonus = false;
+      if (!t.bonusUsed && t.score >= LIFE_BONUS_POINTS) { t.bonusUsed = true; if (t.lives < START_LIVES) { t.lives++; bonus = true; } }
       r.used.push({ idx, by: t.id, pub: { text: hit.text, by: t.name, tier: hit.tier, label: tier.label, points: tier.points } });
-      r.last = { teamId: t.id, name: t.name, kind: "hit", text: hit.text, tier: hit.tier, label: tier.label, points: tier.points };
+      r.last = { n: ++r.eventN, at: Date.now(), bonus, teamId: t.id, name: t.name, kind: "hit", text: hit.text, tier: hit.tier, label: tier.label, points: tier.points };
       send(res, 200, { ok: true });
       if (r.used.length >= q.answers.length) { r.turn = nextAlive(r, r.turn).id; return reveal(r, "all"); } // all answers gone: next question starts with the next player, lives kept
       return advance(r);
@@ -222,7 +177,6 @@ const server = http.createServer(async (req, res) => {
       if (b.action === "start" && r.phase === "lobby" && r.teams.size) { r.q = 0; r.startN = r.teams.size; startQuestion(r); }
       else if (b.action === "reveal") reveal(r);
       else if (b.action === "next") nextQuestion(r); // host can skip the countdown
->>>>>>> 399008c338ec27fa3e2dac889e3d22a6d5126583
       return send(res, 200, { ok: true });
     }
     return send(res, 404, { error: "Unknown endpoint" });
@@ -232,7 +186,7 @@ const server = http.createServer(async (req, res) => {
   if (!file.startsWith(PUB + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (e, d) => {
     if (e) { res.writeHead(404); return res.end("Not found"); }
-    res.writeHead(200, { "Content-Type": types[path.extname(file)] || "application/octet-stream" }); res.end(d);
+    res.writeHead(200, { "Content-Type": types[path.extname(file)] || "application/octet-stream", "Cache-Control": "no-store" }); res.end(d);
   });
 });
 server.on("listening", () => {
