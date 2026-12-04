@@ -1,6 +1,6 @@
 # ACF Krillion: Puffer Party
 
-A turn-based party trivia game for up to 6 teams. A host screen shows the game on a big display, and players join from their phones with a 4-letter room code. Take turns naming answers to a "Name a..." question. If you can't think of one in time, you lose a heart.
+A turn-based party trivia game for up to 8 teams. A host screen shows the game on a big display, and players join from their phones with a 4-letter room code. Take turns naming answers to a "Name a..." question. If you can't think of one in time, you lose a heart.
 
 No dependencies and nothing to install except Node.js.
 
