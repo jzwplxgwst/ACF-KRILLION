@@ -75,7 +75,7 @@ background:repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 14px,transp
 .seat{--s:clamp(46px,12vw,84px);position:absolute;translate:-50% -50%;width:calc(var(--s)*1.6);display:flex;flex-direction:column;align-items:center;font-size:clamp(10px,2.4vw,14px)}
 .rock{width:var(--s);height:calc(var(--s)*.5);background:#1c2c40;border-radius:50% 50% 45% 45%;border-bottom:5px solid #0a1320;box-shadow:inset 0 5px 0 #2a4260}
 .rock.empty{opacity:.45}
-.shr{width:calc(var(--s)*.5);margin-bottom:calc(var(--s)*-.28);position:relative;z-index:1}
+.shr{width:calc(var(--s)*.78);margin-bottom:calc(var(--s)*-.3);position:relative;z-index:1}
 .shrimp{width:100%;display:block}
 .nm{margin-top:4px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 0 #050a14}
 .nm.me{color:var(--pop)}
@@ -127,3 +127,12 @@ background:repeating-linear-gradient(115deg,rgba(255,255,255,.045) 0 14px,transp
 @keyframes srise{0%{opacity:0;transform:translateY(0) rotate(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-120vh) rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.rays{animation:none}.spk{display:none}.bcard{animation:none}}
 .tiebreak{margin:6px 0 10px;font-size:12px;color:#8fb0cf;text-align:left}
+.err{margin:8px 0 14px}
+
+/* ---- host tools ---- */
+button.small{min-width:0;padding:7px 14px;font-size:12px;letter-spacing:.12em}
+button.danger{border-color:#ff5c7a;color:#ffb4b4}
+.manage .row{animation:none}
+details.manage{margin:22px auto 0;max-width:520px;text-align:left}
+details.manage summary{cursor:pointer;color:#8fb0cf;font-size:13px;letter-spacing:.15em;text-transform:uppercase;text-align:center;margin-bottom:10px}
+details.manage>button{display:block;margin:0 auto}

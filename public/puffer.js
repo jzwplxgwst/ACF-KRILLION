@@ -82,7 +82,7 @@ function tickPuffer(state, skew) {
     el.classList.toggle("panic", left < 5000);
   }
 }
-const breakLine = s => `<div class="turnline mine">${s.q + 1 >= s.total ? "Final scores" : "Next question"} in <span id="t">${s.breakMs / 1000}</span> seconds${s.q + 1 >= s.total ? "" : ". Get ready!"}</div>`;
+const breakLine = s => `<div class="turnline mine">${s.q + 1 >= s.total ? "Final scores" : "Next question"} in <span id="t">${s.breakMs / 1000}</span> seconds${s.q + 1 >= s.total ? "" : ". Get ready!"}</div>${s.q + 1 < s.total && s.nextTurnSecs !== s.turnSecs ? `<p class="turnline">Hurry up: the timer drops to ${s.nextTurnSecs} seconds per turn!</p>` : ""}`;
 
 // ---- shared turn-based helpers ----
 const hearts = (n, max) => Array.from({ length: max }, (_, i) => i < n ? "♥" : "<i>♥</i>").join("");
@@ -94,6 +94,7 @@ function ticker(s) {
   const l = s.last; if (!l) return "";
   return l.kind === "hit"
     ? `<p class="tick"><b>${esc(l.name)}</b> said <b>${esc(l.text)}</b> <span class="badge t-${l.tier}">${esc(l.label)}</span> ${pts(l.points)}${l.bonus ? ' <span class="badge life">+1 life ♥</span>' : ""}</p>`
+    : l.kind === "removed" ? `<p class="tick bad"><b>${esc(l.name)}</b> was removed by the host.</p>`
     : `<p class="tick bad"><b>${esc(l.name)}</b> ran out of time and lost a life${l.label === "Eliminated" ? " — eliminated!" : "."}</p>`;
 }
 // answers claimed so far on this question
@@ -151,10 +152,24 @@ function finalBoard(s, f, meId) {
 }
 
 // ---- Arena: every team is a shrimp on a rock seat around the puffer (8 seats) ----
+// a krill-style shrimp in side view: curved segmented body, big eye, antennae, legs, tail fan and glowing belly spots
 function shrimp(color) {
-  return `<svg class="shrimp" viewBox="0 0 40 48" aria-hidden="true"><path d="M10 7Q3 0 1 9M30 7Q37 0 39 9" stroke="${color}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-    <path d="M20 4c10 0 16 8 12 18-2 5-6 6-6 12H14c0-8-8-8-8-16C6 10 12 4 20 4z" fill="${color}"/>
-    <path d="M12 40h16l-3 7H15z" fill="${color}" opacity=".8"/><circle cx="15" cy="16" r="3.4" fill="#fff"/><circle cx="16" cy="16.5" r="1.7" fill="#03121c"/></svg>`;
+  return `<svg class="shrimp" viewBox="0 0 76 50" aria-hidden="true">
+  <g stroke="${color}" stroke-width="1.7" fill="none" stroke-linecap="round">
+    <path d="M60 15Q68 5 75 8"/><path d="M60 17Q70 13 75 19"/>
+    <path d="M47 28l-2 7M42 29l-3 7M37 28l-3 7M32 27l-3 7"/>
+  </g>
+  <path d="M11 34L1 32Q1 40 8 44ZM13 36L6 46Q13 48 17 41ZM16 37L17 47Q22 45 21 38Z" fill="${color}"/>
+  <path d="M11 34L1 32Q1 40 8 44ZM13 36L6 46Q13 48 17 41ZM16 37L17 47Q22 45 21 38Z" fill="#000" opacity=".18"/>
+  <path d="M62 17C62 9 52 6 44 8C34 6 22 11 16 22C14 26 13 30 11 34L17 38C19 32 22 28 28 26C35 28 44 30 51 27C58 25 62 21 62 17Z" fill="${color}"/>
+  <path d="M62 17C62 9 52 6 44 8C34 6 22 11 16 22L28 26C35 28 44 30 51 27C58 25 62 21 62 17Z" fill="#fff" opacity=".12"/>
+  <g stroke="#000" stroke-opacity=".28" stroke-width="1.3" fill="none" stroke-linecap="round">
+    <path d="M37 8Q35 17 38 27"/><path d="M30 9Q28 18 31 26"/><path d="M23 12Q22 19 25 25"/><path d="M18 18Q18 25 21 30"/><path d="M45 9Q44 18 47 28"/>
+  </g>
+  <path d="M62 15L71 15L62 19Z" fill="${color}"/>
+  <circle cx="54" cy="15.5" r="4.6" fill="#06121c"/><circle cx="55.4" cy="14" r="1.5" fill="#fff"/>
+  <g fill="#fff" opacity=".9"><circle cx="47" cy="26" r="1.2"/><circle cx="40" cy="27" r="1.2"/><circle cx="33" cy="25" r="1.2"/></g>
+</svg>`;
 }
 function arena(s, meId) {
   const N = 8, ph = s.phase; let seats = "";

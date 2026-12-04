@@ -16,7 +16,8 @@ function joinForm(err = "") {
     <div class="err" id="err">${esc(err)}</div><button onclick="join()">Dive in</button></div>`;
 }
 async function join() {
-  const r = await post("/api/join", { code: $("c").value.trim(), name: $("n").value.trim() });
+  const code = $("c").value.trim(); // send our saved seat id so a refreshed phone can reclaim its own name
+  const r = await post("/api/join", { code, name: $("n").value.trim(), teamId: me && me.teamId && me.code.toUpperCase() === code.toUpperCase() ? me.teamId : undefined });
   if (r.error) { $("err").textContent = r.error; return; }
   me = r; try { localStorage.setItem("dd-me", JSON.stringify(me)); } catch {}
   connect();
@@ -37,6 +38,12 @@ const head = s => `<p class="mute">Question ${s.q + 1} of ${s.total}</p><div cla
 const livesLine = s => `<p class="lv">${hearts(mine().lives, s.maxLives)}</p>`;
 
 function render() {
+  if (!me || !me.teamId) return;
+  if (!state.teams.some(t => t.id === me.teamId)) { // the host removed our seat (lobby)
+    if (stop) stop(); stop = null;
+    me = { code: me.code, name: me.name }; try { localStorage.setItem("dd-me", JSON.stringify(me)); } catch {}
+    return joinForm("The host removed you from the room. Pick a name to join again.");
+  }
   const s = state, a = $("app"), my = s.turn === me.teamId, key = s.phase + s.q + ":" + s.turnN + (my ? "m" : "");
   if (s.phase === "question" && my) {
     if (key !== lastKey) { // build the form once per turn so typing isn't wiped; only the arena refreshes

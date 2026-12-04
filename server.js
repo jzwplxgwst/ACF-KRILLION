@@ -1,7 +1,10 @@
 // Krillion Puffer Party: a join-code, turn-based hot-potato trivia game with rarity scoring and lives. No dependencies: run `node server.js`.
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), crypto = require("crypto");
 let PORT = Number(process.env.PORT) || 80; // port 80 gives a short join link; falls back to 3000 if 80 is busy
-const MAX_TEAMS = 8, TURN_SECONDS = 15, START_LIVES = 2, BREAK_SECONDS = 10, MAX_STRIKES = 2, LIFE_BONUS_POINTS = 600, TIE_TIERS = ["krillion", "deepcut", "rare"]; // LIFE_BONUS_POINTS: reaching this score earns one extra life (never above START_LIVES). MAX_STRIKES: hearts lost (by anyone) that end a question // each player gets TURN_SECONDS to name an unused answer
+const MAX_TEAMS = 8, START_LIVES = 3, BREAK_SECONDS = 10, MAX_STRIKES = 2, LIFE_BONUS_POINTS = 700, TIE_TIERS = ["krillion", "deepcut", "rare"]; // LIFE_BONUS_POINTS: reaching this score earns one extra life (never above START_LIVES). MAX_STRIKES: hearts lost (by anyone) that end a question // each player gets TURN_SECONDS to name an unused answer
+// Seconds per turn: [first question it applies to (1-based), seconds]. 15s for Q1-4, 10s for Q5-9, 8s for Q10-12, 6s from Q13 on.
+const TIMER_SCHEDULE = [[1, 15], [5, 10], [10, 8], [13, 6]];
+const turnSecondsFor = qIndex => TIMER_SCHEDULE.filter(([from]) => from <= qIndex + 1).pop()[1]; // qIndex is 0-based
 const PUB = path.join(__dirname, "public");
 const load = () => JSON.parse(fs.readFileSync(path.join(__dirname, "questions.json"), "utf8")); // re-read for each new room
 const rooms = new Map();
@@ -38,7 +41,7 @@ function view(r) {
   const hide = inQ && r.q === r.data.questions.length - 1, hp = p => hide ? null : p;
   return {
     ver: r.ver, scoresHidden: hide, tieTiers: TIE_TIERS, finalAt: r.finalAt, now: Date.now(), code: r.code, phase: r.phase, q: r.q, total: r.data.questions.length, tiers: r.data.tiers,
-    prompt: q ? q.prompt : null, endsAt: r.endsAt, turnMs: TURN_SECONDS * 1000, turn: r.turn, turnN: r.turnN,
+    prompt: q ? q.prompt : null, endsAt: r.endsAt, turnMs: turnSecondsFor(Math.max(0, r.q)) * 1000, turnSecs: turnSecondsFor(Math.max(0, r.q)), nextTurnSecs: turnSecondsFor(r.q + 1), turn: r.turn, turnN: r.turnN,
     maxLives: START_LIVES, breakMs: BREAK_SECONDS * 1000, left: q ? q.answers.length - r.used.length : 0,
     used: r.used.map(u => ({ ...u.pub, points: hp(u.pub.points) })), last: r.last && { ...r.last, points: hp(r.last.points) },
     results: r.results.map(x => ({ ...x, points: hp(x.points) })), endReason: r.endReason,
@@ -55,8 +58,8 @@ function nextAlive(r, fromId) {
   return null;
 }
 function startTurn(r) {
-  r.turnN++; r.endsAt = Date.now() + TURN_SECONDS * 1000;
-  clearTimeout(r.timer); r.timer = setTimeout(() => timeout(r), TURN_SECONDS * 1000 + 300); // small grace for network lag
+  r.turnN++; const secs = turnSecondsFor(r.q); r.endsAt = Date.now() + secs * 1000;
+  clearTimeout(r.timer); r.timer = setTimeout(() => timeout(r), secs * 1000 + 300); // small grace for network lag
   push(r);
 }
 function startQuestion(r) {
@@ -89,6 +92,19 @@ function checkOver(r) {
   const n = alive(r).length;
   if (n === 0 || (r.startN > 1 && n === 1)) { finish(r); return true; }
   return false;
+}
+// host removes a player: in the lobby the seat is freed; mid-game the player is eliminated (so the game doesn't wait on them)
+function removeTeam(r, id) {
+  const t = r.teams.get(id);
+  if (!t || r.phase === "final") return;
+  if (r.phase === "lobby") { r.teams.delete(id); return push(r); }
+  if (t.lives <= 0) return; // already out
+  const wasTurn = r.phase === "question" && r.turn === id;
+  t.lives = 0; t.out = ++r.outN;
+  r.last = { n: ++r.eventN, at: Date.now(), teamId: id, name: t.name, kind: "removed", text: "", label: "Removed", points: null, tier: null };
+  if (checkOver(r)) return;
+  if (wasTurn) return advance(r);
+  push(r);
 }
 function advance(r) { r.turn = nextAlive(r, r.turn).id; startTurn(r); }
 function timeout(r) {
@@ -141,10 +157,17 @@ const server = http.createServer(async (req, res) => {
     }
     const r = rooms.get(String(b.code || "").toUpperCase());
     if (!r) return send(res, 404, { error: "No room with that code." });
+    if (u.pathname === "/api/resume") { // the host page came back (refresh / reopened tab): hand the room back if the key matches
+      if (b.hostKey !== r.hostKey) return send(res, 403, { error: "Not the host." });
+      return send(res, 200, { code: r.code, hostKey: r.hostKey, urls: lanUrls() });
+    }
     if (u.pathname === "/api/join") {
       const name = String(b.name || "").trim().slice(0, 20);
       if (!name) return send(res, 400, { error: "Enter a team name." });
-      let t = [...r.teams.values()].find(t => norm(t.name) === norm(name)); // same name = rejoin
+      if (!norm(name)) return send(res, 400, { error: "Use some letters or numbers in your team name." });
+      let t = [...r.teams.values()].find(t => norm(t.name) === norm(name));
+      // names are unique: someone else's name is refused, unless it's the same device coming back (it sends its saved teamId)
+      if (t && b.teamId !== t.id) return send(res, 400, { error: "That name is already taken. Choose another name." });
       if (!t) {
         if (r.phase !== "lobby") return send(res, 400, { error: "That game already started." });
         if (r.teams.size >= MAX_TEAMS) return send(res, 400, { error: `This room is full (${MAX_TEAMS} teams).` });
@@ -176,6 +199,7 @@ const server = http.createServer(async (req, res) => {
       if (b.hostKey !== r.hostKey) return send(res, 403, { error: "Not the host." });
       if (b.action === "start" && r.phase === "lobby" && r.teams.size) { r.q = 0; r.startN = r.teams.size; startQuestion(r); }
       else if (b.action === "reveal") reveal(r);
+      else if (b.action === "kick") removeTeam(r, String(b.teamId || ""));
       else if (b.action === "next") nextQuestion(r); // host can skip the countdown
       return send(res, 200, { ok: true });
     }

@@ -52,35 +52,57 @@ Stop the game with `Ctrl+C` in the terminal.
 
 Keep both terminals open during the game, and close the tunnel with `Ctrl+C` when you're done. There's no login, so anyone with the link can create their own room. Don't post it publicly. Through a tunnel, screens may take a second or two to load at first and then update about every 0.7 seconds.
 
-## How the game works
+## How to play
 
-- Teams take turns in the order they joined. On your turn, type an answer that's on the list and that hasn't been used yet. Small typos are forgiven on longer answers.
-- You have 15 seconds per turn. Run out of time and you lose a heart. Everyone starts with 2 hearts. A wrong or already-used answer just lets you try again.
-- Each answer is worth points by rarity: Plankton 10, Schooler 30, Rare 60, Deep Cut 85, One in a Krillion 100.
-- Reach 600 points and you earn an extra life, once per game. You can never go above your starting 2 hearts, so if you're already at full hearts when you hit 600, the bonus is used up with no effect.
-- Naming a "One in a Krillion" answer triggers a golden celebration on every screen, and earning an extra life shows a heart banner.
-- A question ends when:
-  - all the answers have been found (no one loses anything),
-  - two hearts have been lost on that question (by anyone), or
-  - a heart is lost after more than half of the answers have been used.
-- After a question ends, a 10-second countdown runs and the next question starts automatically. The host can click **Skip wait** to go early, or **Skip question** to end a question.
-- Players with no hearts left are out but can keep watching.
-- On the last question, scores are hidden. The final screen reveals the places one at a time (3rd, then 2nd, then 1st). **Highest score wins.** Ties are broken by (1) most One in a Krillion answers, (2) most Deep Cut answers, (3) most Rare answers, (4) most total correct answers. If that's still level, the player with more hearts left is placed higher. The final screen explains any tie-breaker that was used. If only one player has hearts left, the game ends early.
+1. The host opens the host screen. Everyone else opens the join link on their phone, enters the 4-letter room code and picks a team name (names must be unique). Up to 8 teams can play.
+2. Each question is a "Name a..." prompt with a hidden list of answers.
+3. Teams take turns, one at a time, in the order they joined. On your turn, type an answer from the list that nobody has used yet. A wrong or already-used answer lets you try again, and small typos on longer answers are forgiven.
+4. If your timer runs out, you lose a heart.
+5. Everyone starts with 3 hearts. Run out and you're eliminated, but you can keep watching.
+6. The timer shrinks as the game goes on: 15 seconds for questions 1-4, then 10 (questions 5-9), 8 (10-12), and 6 from question 13.
 
-Reconnecting: if a phone locks or the page refreshes, join again with the same team name and you'll slot back into your seat.
+### Scoring
+
+- Each answer scores by rarity: Plankton 10, Schooler 30, Rare 60, Deep Cut 85, One in a Krillion 100.
+- A "One in a Krillion" answer triggers a golden celebration on every screen.
+- Reach 700 points and you earn one extra heart, once per game. You can never go above 3 hearts, so if you're already at full hearts when you hit 700, the bonus is used up with no effect.
+
+### When a question ends
+
+A question ends when any of these happens:
+- every answer has been found (nobody loses anything),
+- two hearts have been lost on that question (by anyone), or
+- a heart is lost after more than half of the answers have been used.
+
+After a question ends, a 10-second countdown runs and the next question starts by itself.
+
+### Winning
+
+- Scores are hidden on the last question.
+- The final screen reveals the places one at a time (3rd, then 2nd, then 1st).
+- **Highest score wins.** Ties are broken by (1) most One in a Krillion answers, (2) most Deep Cut answers, (3) most Rare answers, (4) most total correct answers. If that's still level, the player with more hearts left is placed higher. The final screen explains any tie-breaker that was used.
+- The game ends early if only one team has hearts left.
+
+## Hosting tips
+
+- **Don't close or refresh the host tab during a game.** The game lives on the server, but the host screen is how you control it. If the tab is closed or refreshed by accident, reopen the same host address **in the same browser** and it picks the same room back up (same code, same scores). The browser also asks "Leave site?" before you close or refresh the tab while a game is running. This only works if the server is still running: restarting the server erases every room.
+- **Host buttons:** *Skip wait* starts the next question early, and *Skip question* ends the current question with nobody losing a heart.
+- **Removing a player:** in the lobby, each player has a **Remove** button, which frees their seat and name (the removed phone is sent back to the join screen). During a game, open **Host tools** at the bottom of the host screen and press **Remove**. A removed player is eliminated, so the game doesn't wait on someone who has left. You'll be asked to confirm first.
+- **Starting over:** after the final screen, press **Start a new game** for a fresh room with a new code (everyone has to join again). **End game & start a new room** in Host tools does the same thing mid-game.
+- **Names and reconnecting:** if a phone locks or the page refreshes, it remembers its seat and reclaims its own name automatically. A different phone or a cleared browser can't take over an existing name. In a game that has already started, new players can't join, so a player whose phone dies can't be replaced.
 
 ## Customizing
 
 **Settings** are at the top of `server.js`:
 
 ```js
-const MAX_TEAMS = 8, TURN_SECONDS = 15, START_LIVES = 2, BREAK_SECONDS = 10, MAX_STRIKES = 2, LIFE_BONUS_POINTS = 600, TIE_TIERS = ["krillion", "deepcut", "rare"];
+const MAX_TEAMS = 8, START_LIVES = 3, BREAK_SECONDS = 10, MAX_STRIKES = 2, LIFE_BONUS_POINTS = 700, TIE_TIERS = ["krillion", "deepcut", "rare"];
 ```
 
 | Setting | Meaning |
 | --- | --- |
 | `MAX_TEAMS` | Seats in the room (the arena is drawn for 8, so keep it at 8 or below) |
-| `TURN_SECONDS` | Seconds each player has on their turn |
+| `TIMER_SCHEDULE` | Seconds per turn by question number, as `[first question, seconds]` pairs (just below the settings line) |
 | `START_LIVES` | Hearts each player starts with |
 | `BREAK_SECONDS` | Countdown between questions |
 | `MAX_STRIKES` | Hearts lost in one question that end that question |
@@ -118,7 +140,8 @@ The pause between final-screen reveals is `FINAL_STEP_MS` in `public/puffer.js` 
 - **Players can't open the join link:** they're probably on a different network from the host computer, or the wifi blocks device-to-device traffic. Use a phone hotspot or the tunnel above. On Windows, allow Node.js through the firewall for private networks if prompted.
 - **"Port 80" errors or the link ends in `:3000`:** that's normal. Another program is using port 80, so the game switched to 3000.
 - **Host screen stuck on "Starting…":** check the terminal for errors. A mistake in `questions.json` shows up as "questions.json is invalid".
-- **A new player can't join:** a game that has already started only accepts players already in the room (rejoining by the same team name).
+- **A new player can't join:** a game that has already started only accepts players already in the room (a phone that was already in the room coming back).
+- **The host screen shows a different room than before:** the host page remembers its room in that browser. A different browser, a private window, or a different address (for example a new tunnel link) starts a new room.
 
 ## Project layout
 

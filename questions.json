@@ -196,157 +196,6 @@
       ]
     },
     {
-      "prompt": "Name someone who is 4+",
-      "answers": [
-        {
-          "text": "Daniel",
-          "tier": "rare"
-        },
-        {
-          "text": "Ryanna",
-          "tier": "plankton"
-        },
-        {
-          "text": "Luther",
-          "tier": "plankton"
-        },
-        {
-          "text": "Salman",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Trevor",
-          "tier": "schooler"
-        },
-        {
-          "text": "Chris",
-          "tier": "rare"
-        },
-        {
-          "text": "DSO",
-          "aliases": [
-            "Darolyn"
-          ],
-          "tier": "plankton"
-        },
-        {
-          "text": "Joey",
-          "tier": "rare"
-        },
-        {
-          "text": "Justen",
-          "tier": "deepcut"
-        },
-        {
-          "text": "James",
-          "tier": "schooler"
-        },
-        {
-          "text": "Benjamin",
-          "tier": "plankton"
-        },
-        {
-          "text": "Scott",
-          "tier": "plankton"
-        },
-        {
-          "text": "Jason",
-          "tier": "plankton"
-        },
-        {
-          "text": "Angela",
-          "tier": "plankton"
-        },
-        {
-          "text": "Preston",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Christian",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Emmanuel",
-          "aliases": [
-            "Manny"
-          ],
-          "tier": "plankton"
-        },
-        {
-          "text": "Glenda",
-          "tier": "schooler"
-        },
-        {
-          "text": "Gloria",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Jerry",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Jonathan Pan",
-          "aliases": [
-            "Jonny"
-          ],
-          "tier": "rare"
-        },
-        {
-          "text": "Coco",
-          "tier": "plankton"
-        },
-        {
-          "text": "Lemuela",
-          "tier": "schooler"
-        },
-        {
-          "text": "Lindsay",
-          "tier": "plankton"
-        },
-        {
-          "text": "Timothy",
-          "aliases": [
-            "Tim"
-          ],
-          "tier": "rare"
-        },
-        {
-          "text": "Andrew",
-          "tier": "rare"
-        },
-        {
-          "text": "Andric",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Collin",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Marissa",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Samuel",
-          "aliases": [
-            "Sam"
-          ],
-          "tier": "rare"
-        },
-        {
-          "text": "Bowen",
-          "tier": "schooler"
-        },
-        {
-          "text": "Osmund Cheung",
-          "aliases": [
-            "Osmund"
-          ],
-          "tier": "krillion"
-        }
-      ]
-    },
-    {
       "prompt": "Name an active ACF member this year who is or used to be an FCL",
       "answers": [
         {
@@ -870,6 +719,737 @@
       ]
     },
     {
+      "prompt": "Name a song that was sung this year for worship - Check on Sat",
+      "answers": [
+        {
+          "text": "The God We Love",
+          "tier": "schooler"
+        },
+        {
+          "text": "Reign In Us",
+          "tier": "schooler"
+        },
+        {
+          "text": "He Will Be",
+          "tier": "plankton"
+        },
+        {
+          "text": "How Majestic is Your Name",
+          "tier": "plankton"
+        },
+        {
+          "text": "Great Are You Lord",
+          "tier": "plankton"
+        },
+        {
+          "text": "There is One Gospel",
+          "tier": "plankton"
+        },
+        {
+          "text": "Jerusalem",
+          "tier": "rare"
+        },
+        {
+          "text": "Behold Him",
+          "tier": "plankton"
+        },
+        {
+          "text": "Nothing But The Blood",
+          "tier": "rare"
+        },
+        {
+          "text": "Christus Victor",
+          "aliases": [
+            "Amen"
+          ],
+          "tier": "plankton"
+        },
+        {
+          "text": "Good and Gracious King",
+          "tier": "rare"
+        },
+        {
+          "text": "How Great Thou Art",
+          "tier": "schooler"
+        },
+        {
+          "text": "Goodness of Jesus",
+          "tier": "rare"
+        },
+        {
+          "text": "In Christ Alone",
+          "tier": "plankton"
+        },
+        {
+          "text": "I will Trust My Saviour Jesus",
+          "tier": "deepcut"
+        },
+        {
+          "text": "On That Day",
+          "tier": "plankton"
+        },
+        {
+          "text": "The Battle And The Blessing",
+          "tier": "rare"
+        },
+        {
+          "text": "Tell the Story",
+          "aliases": [
+            "Psalm 8"
+          ],
+          "tier": "rare"
+        },
+        {
+          "text": "Let The Nations Be Glad",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Let Your Kingdom Come",
+          "tier": "deepcut"
+        },
+        {
+          "text": "King Forevermore",
+          "aliases": [
+            "God the Uncreated One"
+          ],
+          "tier": "rare"
+        },
+        {
+          "text": "Satisy Us With Your Love",
+          "aliases": [
+            "Psalms 90"
+          ],
+          "tier": "schooler"
+        },
+        {
+          "text": "From Everlasting",
+          "tier": "rare"
+        },
+        {
+          "text": "Praise The Lord",
+          "aliases": [
+            "Psalm 150"
+          ],
+          "tier": "schooler"
+        },
+        {
+          "text": "Come, O Sinner",
+          "aliases": [
+            "Come O Sinner"
+          ],
+          "tier": "krillion"
+        },
+        {
+          "text": "Yet Not I but Through Christ in Me",
+          "tier": "schooler"
+        },
+        {
+          "text": "Speak O Lord",
+          "tier": "schooler"
+        },
+        {
+          "text": "Joy to the World",
+          "aliases": [
+            "Joyful Joyful"
+          ],
+          "tier": "plankton"
+        },
+        {
+          "text": "Hark the Herald Angels Sing",
+          "tier": "plankton"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a past ACF president until 2018",
+      "answers": [
+        {
+          "text": "Riri 26/27",
+          "aliases": [
+            "Ryanna"
+          ],
+          "tier": "plankton"
+        },
+        {
+          "text": "Isabel 25/26",
+          "aliases": [
+            "Isabel"
+          ],
+          "tier": "plankton"
+        },
+        {
+          "text": "Andreas 25/26",
+          "aliases": [
+            "Andreas"
+          ],
+          "tier": "rare"
+        },
+        {
+          "text": "DSO 24/25",
+          "aliases": [
+            "Darolyn",
+            "DSO"
+          ],
+          "tier": "schooler"
+        },
+        {
+          "text": "Saranya 23/24",
+          "aliases": [
+            "Saranya"
+          ],
+          "tier": "rare"
+        },
+        {
+          "text": "Jay 22/23",
+          "aliases": [
+            "Jay"
+          ],
+          "tier": "rare"
+        },
+        {
+          "text": "Matthew Wang 21/22",
+          "aliases": [
+            "Mathew"
+          ],
+          "tier": "deepcut"
+        },
+        {
+          "text": "Courtney 20/21",
+          "aliases": [
+            "Courtney"
+          ],
+          "tier": "deepcut"
+        },
+        {
+          "text": "Micah 19/20",
+          "aliases": [
+            "Micah"
+          ],
+          "tier": "deepcut"
+        },
+        {
+          "text": "Matthew Wong 18/19",
+          "aliases": [
+            "Mathew Wong"
+          ],
+          "tier": "krillion"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a book from the New Testament",
+      "answers": [
+        {
+          "text": "Matthew",
+          "tier": "plankton"
+        },
+        {
+          "text": "Mark",
+          "tier": "plankton"
+        },
+        {
+          "text": "Luke",
+          "tier": "plankton"
+        },
+        {
+          "text": "John",
+          "tier": "plankton"
+        },
+        {
+          "text": "Acts",
+          "tier": "schooler"
+        },
+        {
+          "text": "Romans",
+          "tier": "plankton"
+        },
+        {
+          "text": "Revelation",
+          "tier": "plankton"
+        },
+        {
+          "text": "1 Corinthians",
+          "tier": "schooler"
+        },
+        {
+          "text": "2 Corinthians",
+          "tier": "schooler"
+        },
+        {
+          "text": "Galatians",
+          "tier": "schooler"
+        },
+        {
+          "text": "Ephesians",
+          "tier": "schooler"
+        },
+        {
+          "text": "Philippians",
+          "tier": "schooler"
+        },
+        {
+          "text": "Hebrews",
+          "tier": "schooler"
+        },
+        {
+          "text": "James",
+          "tier": "schooler"
+        },
+        {
+          "text": "Colossians",
+          "tier": "schooler"
+        },
+        {
+          "text": "1 Thessalonians",
+          "tier": "rare"
+        },
+        {
+          "text": "1 Timothy",
+          "tier": "rare"
+        },
+        {
+          "text": "1 Peter",
+          "tier": "rare"
+        },
+        {
+          "text": "1 John",
+          "tier": "rare"
+        },
+        {
+          "text": "2 John",
+          "tier": "rare"
+        },
+        {
+          "text": "3 John",
+          "tier": "rare"
+        },
+        {
+          "text": "2 Thessalonians",
+          "tier": "deepcut"
+        },
+        {
+          "text": "2 Timothy",
+          "tier": "rare"
+        },
+        {
+          "text": "Titus",
+          "tier": "deepcut"
+        },
+        {
+          "text": "2 Peter",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Jude",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Philemon",
+          "tier": "krillion"
+        }
+      ]
+    },
+    {
+      "prompt": "Name an active ACF member who is on the worship team",
+      "answers": [
+        {
+          "text": "Benjamin",
+          "aliases": [
+            "Ben"
+          ],
+          "tier": "plankton"
+        },
+        {
+          "text": "Emmanuel",
+          "aliases": [
+            "Manny"
+          ],
+          "tier": "plankton"
+        },
+        {
+          "text": "Jason",
+          "tier": "schooler"
+        },
+        {
+          "text": "David",
+          "tier": "plankton"
+        },
+        {
+          "text": "Ashley",
+          "tier": "plankton"
+        },
+        {
+          "text": "Rina",
+          "tier": "schooler"
+        },
+        {
+          "text": "Audrey",
+          "tier": "schooler"
+        },
+        {
+          "text": "Alpha",
+          "aliases": [
+            "Jessica",
+            "Jess"
+          ],
+          "tier": "plankton"
+        },
+        {
+          "text": "Holia",
+          "tier": "schooler"
+        },
+        {
+          "text": "Julie",
+          "tier": "rare"
+        },
+        {
+          "text": "Hannah Lagcaoili",
+          "tier": "rare"
+        },
+        {
+          "text": "Hannah Song",
+          "tier": "krillion"
+        },
+        {
+          "text": "Lydia",
+          "tier": "rare"
+        },
+        {
+          "text": "Florence",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Enoch",
+          "tier": "plankton"
+        },
+        {
+          "text": "John Pork",
+          "aliases": [
+            "John"
+          ],
+          "tier": "schooler"
+        },
+        {
+          "text": "Joy",
+          "tier": "plankton"
+        },
+        {
+          "text": "Tiffany",
+          "tier": "rare"
+        },
+        {
+          "text": "Christine",
+          "tier": "schooler"
+        }
+      ]
+    },
+    {
+      "prompt": "Name a ruler of Judah in the Bible",
+      "answers": [
+        {
+          "text": "David",
+          "tier": "plankton"
+        },
+        {
+          "text": "Solomon",
+          "tier": "plankton"
+        },
+        {
+          "text": "Saul",
+          "tier": "plankton"
+        },
+        {
+          "text": "Hezekiah",
+          "tier": "schooler"
+        },
+        {
+          "text": "Josiah",
+          "tier": "schooler"
+        },
+        {
+          "text": "Rehoboam",
+          "tier": "schooler"
+        },
+        {
+          "text": "Jehoshaphat",
+          "tier": "schooler"
+        },
+        {
+          "text": "Manasseh",
+          "tier": "rare"
+        },
+        {
+          "text": "Uzziah",
+          "tier": "rare"
+        },
+        {
+          "text": "Zedekiah",
+          "tier": "rare"
+        },
+        {
+          "text": "Asa",
+          "tier": "rare"
+        },
+        {
+          "text": "Joash",
+          "tier": "rare"
+        },
+        {
+          "text": "Ahaz",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Jehoiakim",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Jehoiachin",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Abijah",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Jehoram",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Ahaziah",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Amaziah",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Jotham",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Amon",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Jehoahaz",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Athaliah",
+          "tier": "krillion"
+        }
+      ]
+    },
+    {
+      "prompt": "Name an active ACF member studying Medical Science",
+      "answers": [
+        {
+          "text": "Justen",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Trevor",
+          "tier": "schooler"
+        },
+        {
+          "text": "Lemuela",
+          "tier": "schooler"
+        },
+        {
+          "text": "Jason",
+          "tier": "schooler"
+        },
+        {
+          "text": "Angela",
+          "tier": "schooler"
+        },
+        {
+          "text": "Glenda",
+          "tier": "schooler"
+        },
+        {
+          "text": "Lucas",
+          "tier": "rare"
+        },
+        {
+          "text": "William",
+          "aliases": [
+            "Will"
+          ],
+          "tier": "schooler"
+        },
+        {
+          "text": "Katherine",
+          "aliases": [
+            "Kat"
+          ],
+          "tier": "schooler"
+        },
+        {
+          "text": "Michael",
+          "tier": "plankton"
+        },
+        {
+          "text": "Alice",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Lydia",
+          "tier": "rare"
+        },
+        {
+          "text": "Isabella Deng",
+          "aliases": [
+            "Isabella"
+          ],
+          "tier": "rare"
+        },
+        {
+          "text": "Thomas Li",
+          "tier": "rare"
+        },
+        {
+          "text": "Allen",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Daisy",
+          "tier": "rare"
+        },
+        {
+          "text": "Christine",
+          "tier": "schooler"
+        },
+        {
+          "text": "Enoch",
+          "tier": "schooler"
+        },
+        {
+          "text": "Jocelyn",
+          "tier": "schooler"
+        },
+        {
+          "text": "Akins",
+          "tier": "schooler"
+        },
+        {
+          "text": "Aaron",
+          "tier": "plankton"
+        },
+        {
+          "text": "Samuel",
+          "aliases": [
+            "Sam"
+          ],
+          "tier": "rare"
+        },
+        {
+          "text": "Alex",
+          "tier": "schooler"
+        },
+        {
+          "text": "Eric",
+          "tier": "rare"
+        },
+        {
+          "text": "Naomie",
+          "tier": "rare"
+        },
+        {
+          "text": "Megan",
+          "tier": "rare"
+        },
+        {
+          "text": "Jocelyn",
+          "tier": "rare"
+        },
+        {
+          "text": "Issac",
+          "tier": "krillion"
+        }
+      ]
+    },
+    {
+      "prompt": "Name an active ACF member who won a purple shirt",
+      "answers": [
+        {
+          "text": "James",
+          "tier": "schooler"
+        },
+        {
+          "text": "Chris Zhang",
+          "aliases": [
+            "Chris"
+          ],
+          "tier": "krillion"
+        },
+        {
+          "text": "DSO",
+          "aliases": [
+            "Darolyn"
+          ],
+          "tier": "plankton"
+        },
+        {
+          "text": "Justen",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Benjamin",
+          "aliases": [
+            "Ben"
+          ],
+          "tier": "schooler"
+        },
+        {
+          "text": "Emmanuel",
+          "aliases": [
+            "Manny"
+          ],
+          "tier": "schooler"
+        },
+        {
+          "text": "Scott",
+          "tier": "plankton"
+        },
+        {
+          "text": "Christy",
+          "tier": "schooler"
+        },
+        {
+          "text": "Phoebe",
+          "tier": "rare"
+        },
+        {
+          "text": "Kezia",
+          "tier": "rare"
+        },
+        {
+          "text": "Aaron",
+          "tier": "plankton"
+        },
+        {
+          "text": "Ryan Kwong",
+          "aliases": [
+            "Ryan"
+          ],
+          "tier": "deepcut"
+        },
+        {
+          "text": "Thomas",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Toby",
+          "tier": "schooler"
+        },
+        {
+          "text": "Jason",
+          "tier": "schooler"
+        }
+      ]
+    },
+    {
       "prompt": "Name an active ACF member who wears glasses daily",
       "answers": [
         {
@@ -1127,18 +1707,31 @@
       ]
     },
     {
-      "prompt": "Name an active ACF member who won a purple shirt",
+      "prompt": "Name an ACF member who is 4+",
       "answers": [
         {
-          "text": "James",
+          "text": "Daniel",
+          "tier": "rare"
+        },
+        {
+          "text": "Ryanna",
+          "tier": "plankton"
+        },
+        {
+          "text": "Luther",
+          "tier": "plankton"
+        },
+        {
+          "text": "Salman",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Trevor",
           "tier": "schooler"
         },
         {
-          "text": "Chris Zhang",
-          "aliases": [
-            "Chris"
-          ],
-          "tier": "krillion"
+          "text": "Chris",
+          "tier": "rare"
         },
         {
           "text": "DSO",
@@ -1148,328 +1741,40 @@
           "tier": "plankton"
         },
         {
+          "text": "Joey",
+          "tier": "rare"
+        },
+        {
           "text": "Justen",
           "tier": "deepcut"
-        },
-        {
-          "text": "Benjamin",
-          "aliases": [
-            "Ben"
-          ],
-          "tier": "schooler"
-        },
-        {
-          "text": "Emmanuel",
-          "aliases": [
-            "Manny"
-          ],
-          "tier": "schooler"
-        },
-        {
-          "text": "Scott",
-          "tier": "plankton"
-        },
-        {
-          "text": "Christy",
-          "tier": "schooler"
-        },
-        {
-          "text": "Phoebe",
-          "tier": "rare"
-        },
-        {
-          "text": "Kezia",
-          "tier": "rare"
-        },
-        {
-          "text": "Aaron",
-          "tier": "plankton"
-        },
-        {
-          "text": "Ryan Kwong",
-          "aliases": [
-            "Ryan"
-          ],
-          "tier": "deepcut"
-        },
-        {
-          "text": "Thomas",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Toby",
-          "tier": "schooler"
-        },
-        {
-          "text": "Jason",
-          "tier": "schooler"
-        }
-      ]
-    },
-    {
-      "prompt": "Name a song that was sung this year for worship - Check on Sat",
-      "answers": [
-        {
-          "text": "The God We Love",
-          "tier": "schooler"
-        },
-        {
-          "text": "Reign In Us",
-          "tier": "schooler"
-        },
-        {
-          "text": "He Will Be",
-          "tier": "plankton"
-        },
-        {
-          "text": "How Majestic is Your Name",
-          "tier": "plankton"
-        },
-        {
-          "text": "Great Are You Lord",
-          "tier": "plankton"
-        },
-        {
-          "text": "There is One Gospel",
-          "tier": "plankton"
-        },
-        {
-          "text": "Jerusalem",
-          "tier": "rare"
-        },
-        {
-          "text": "Behold Him",
-          "tier": "plankton"
-        },
-        {
-          "text": "Nothing But The Blood",
-          "tier": "rare"
-        },
-        {
-          "text": "Christus Victor",
-          "aliases": [
-            "Amen"
-          ],
-          "tier": "plankton"
-        },
-        {
-          "text": "Good and Gracious King",
-          "tier": "rare"
-        },
-        {
-          "text": "How Great Thou Art",
-          "tier": "schooler"
-        },
-        {
-          "text": "Goodness of Jesus",
-          "tier": "rare"
-        },
-        {
-          "text": "In Christ Alone",
-          "tier": "plankton"
-        },
-        {
-          "text": "I will Trust My Saviour Jesus",
-          "tier": "deepcut"
-        },
-        {
-          "text": "On That Day",
-          "tier": "plankton"
-        },
-        {
-          "text": "The Battle And The Blessing",
-          "tier": "rare"
-        },
-        {
-          "text": "Tell the Story",
-          "aliases": [
-            "Psalm 8"
-          ],
-          "tier": "rare"
-        },
-        {
-          "text": "Let The Nations Be Glad",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Let Your Kingdom Come",
-          "tier": "deepcut"
-        },
-        {
-          "text": "King Forevermore",
-          "aliases": [
-            "God the Uncreated One"
-          ],
-          "tier": "rare"
-        },
-        {
-          "text": "Satisy Us With Your Love",
-          "aliases": [
-            "Psalms 90"
-          ],
-          "tier": "schooler"
-        },
-        {
-          "text": "From Everlasting",
-          "tier": "rare"
-        },
-        {
-          "text": "Praise The Lord",
-          "aliases": [
-            "Psalm 150"
-          ],
-          "tier": "schooler"
-        },
-        {
-          "text": "Come, O Sinner",
-          "aliases": [
-            "Come O Sinner"
-          ],
-          "tier": "krillion"
-        },
-        {
-          "text": "Yet Not I but Through Christ in Me",
-          "tier": "schooler"
-        },
-        {
-          "text": "Speak O Lord",
-          "tier": "schooler"
-        },
-        {
-          "text": "Joy to the World",
-          "aliases": [
-            "Joyful Joyful"
-          ],
-          "tier": "plankton"
-        },
-        {
-          "text": "Hark the Herald Angels Sing",
-          "tier": "plankton"
-        }
-      ]
-    },
-    {
-      "prompt": "Name a book from the New Testament",
-      "answers": [
-        {
-          "text": "Matthew",
-          "tier": "plankton"
-        },
-        {
-          "text": "Mark",
-          "tier": "plankton"
-        },
-        {
-          "text": "Luke",
-          "tier": "plankton"
-        },
-        {
-          "text": "John",
-          "tier": "plankton"
-        },
-        {
-          "text": "Acts",
-          "tier": "schooler"
-        },
-        {
-          "text": "Romans",
-          "tier": "plankton"
-        },
-        {
-          "text": "Revelation",
-          "tier": "plankton"
-        },
-        {
-          "text": "1 Corinthians",
-          "tier": "schooler"
-        },
-        {
-          "text": "2 Corinthians",
-          "tier": "schooler"
-        },
-        {
-          "text": "Galatians",
-          "tier": "schooler"
-        },
-        {
-          "text": "Ephesians",
-          "tier": "schooler"
-        },
-        {
-          "text": "Philippians",
-          "tier": "schooler"
-        },
-        {
-          "text": "Hebrews",
-          "tier": "schooler"
         },
         {
           "text": "James",
           "tier": "schooler"
         },
         {
-          "text": "Colossians",
-          "tier": "schooler"
-        },
-        {
-          "text": "1 Thessalonians",
-          "tier": "rare"
-        },
-        {
-          "text": "1 Timothy",
-          "tier": "rare"
-        },
-        {
-          "text": "1 Peter",
-          "tier": "rare"
-        },
-        {
-          "text": "1 John",
-          "tier": "rare"
-        },
-        {
-          "text": "2 John",
-          "tier": "rare"
-        },
-        {
-          "text": "3 John",
-          "tier": "rare"
-        },
-        {
-          "text": "2 Thessalonians",
-          "tier": "deepcut"
-        },
-        {
-          "text": "2 Timothy",
-          "tier": "rare"
-        },
-        {
-          "text": "Titus",
-          "tier": "deepcut"
-        },
-        {
-          "text": "2 Peter",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Jude",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Philemon",
-          "tier": "krillion"
-        }
-      ]
-    },
-    {
-      "prompt": "Name an active ACF member who is on the worship team",
-      "answers": [
-        {
           "text": "Benjamin",
-          "aliases": [
-            "Ben"
-          ],
           "tier": "plankton"
+        },
+        {
+          "text": "Scott",
+          "tier": "plankton"
+        },
+        {
+          "text": "Jason",
+          "tier": "plankton"
+        },
+        {
+          "text": "Angela",
+          "tier": "plankton"
+        },
+        {
+          "text": "Preston",
+          "tier": "deepcut"
+        },
+        {
+          "text": "Christian",
+          "tier": "deepcut"
         },
         {
           "text": "Emmanuel",
@@ -1479,177 +1784,58 @@
           "tier": "plankton"
         },
         {
-          "text": "Jason",
+          "text": "Glenda",
           "tier": "schooler"
         },
         {
-          "text": "David",
-          "tier": "plankton"
-        },
-        {
-          "text": "Ashley",
-          "tier": "plankton"
-        },
-        {
-          "text": "Rina",
-          "tier": "schooler"
-        },
-        {
-          "text": "Audrey",
-          "tier": "schooler"
-        },
-        {
-          "text": "Alpha",
-          "aliases": [
-            "Jessica",
-            "Jess"
-          ],
-          "tier": "plankton"
-        },
-        {
-          "text": "Holia",
-          "tier": "schooler"
-        },
-        {
-          "text": "Julie",
-          "tier": "rare"
-        },
-        {
-          "text": "Hannah Lagcaoili",
-          "tier": "rare"
-        },
-        {
-          "text": "Hannah Song",
-          "tier": "krillion"
-        },
-        {
-          "text": "Lydia",
-          "tier": "rare"
-        },
-        {
-          "text": "Florence",
+          "text": "Gloria",
           "tier": "deepcut"
         },
         {
-          "text": "Enoch",
-          "tier": "plankton"
-        },
-        {
-          "text": "John Pork",
-          "aliases": [
-            "John"
-          ],
-          "tier": "schooler"
-        },
-        {
-          "text": "Joy",
-          "tier": "plankton"
-        },
-        {
-          "text": "Tiffany",
-          "tier": "rare"
-        },
-        {
-          "text": "Christine",
-          "tier": "schooler"
-        }
-      ]
-    },
-    {
-      "prompt": "Name an active ACF member studying Medical Science",
-      "answers": [
-        {
-          "text": "Justen",
+          "text": "Jerry",
           "tier": "deepcut"
         },
         {
-          "text": "Trevor",
-          "tier": "schooler"
+          "text": "Jonathan Pan",
+          "aliases": [
+            "Jonny"
+          ],
+          "tier": "rare"
+        },
+        {
+          "text": "Coco",
+          "tier": "plankton"
         },
         {
           "text": "Lemuela",
           "tier": "schooler"
         },
         {
-          "text": "Jason",
-          "tier": "schooler"
-        },
-        {
-          "text": "Angela",
-          "tier": "schooler"
-        },
-        {
-          "text": "Glenda",
-          "tier": "schooler"
-        },
-        {
-          "text": "Lucas",
-          "tier": "rare"
-        },
-        {
-          "text": "William",
-          "aliases": [
-            "Will"
-          ],
-          "tier": "schooler"
-        },
-        {
-          "text": "Katherine",
-          "aliases": [
-            "Kat"
-          ],
-          "tier": "schooler"
-        },
-        {
-          "text": "Michael",
+          "text": "Lindsay",
           "tier": "plankton"
         },
         {
-          "text": "Alice",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Lydia",
-          "tier": "rare"
-        },
-        {
-          "text": "Isabella Deng",
+          "text": "Timothy",
           "aliases": [
-            "Isabella"
+            "Tim"
           ],
           "tier": "rare"
         },
         {
-          "text": "Thomas Li",
+          "text": "Andrew",
           "tier": "rare"
         },
         {
-          "text": "Allen",
+          "text": "Andric",
           "tier": "deepcut"
         },
         {
-          "text": "Daisy",
-          "tier": "rare"
+          "text": "Collin",
+          "tier": "deepcut"
         },
         {
-          "text": "Christine",
-          "tier": "schooler"
-        },
-        {
-          "text": "Enoch",
-          "tier": "schooler"
-        },
-        {
-          "text": "Jocelyn",
-          "tier": "schooler"
-        },
-        {
-          "text": "Akins",
-          "tier": "schooler"
-        },
-        {
-          "text": "Aaron",
-          "tier": "plankton"
+          "text": "Marissa",
+          "tier": "deepcut"
         },
         {
           "text": "Samuel",
@@ -1659,199 +1845,13 @@
           "tier": "rare"
         },
         {
-          "text": "Alex",
+          "text": "Bowen",
           "tier": "schooler"
         },
         {
-          "text": "Eric",
-          "tier": "rare"
-        },
-        {
-          "text": "Naomie",
-          "tier": "rare"
-        },
-        {
-          "text": "Megan",
-          "tier": "rare"
-        },
-        {
-          "text": "Jocelyn",
-          "tier": "rare"
-        },
-        {
-          "text": "Issac",
-          "tier": "krillion"
-        }
-      ]
-    },
-    {
-      "prompt": "Name a ruler of Judah in the Bible",
-      "answers": [
-        {
-          "text": "David",
-          "tier": "plankton"
-        },
-        {
-          "text": "Solomon",
-          "tier": "plankton"
-        },
-        {
-          "text": "Saul",
-          "tier": "plankton"
-        },
-        {
-          "text": "Hezekiah",
-          "tier": "schooler"
-        },
-        {
-          "text": "Josiah",
-          "tier": "schooler"
-        },
-        {
-          "text": "Rehoboam",
-          "tier": "schooler"
-        },
-        {
-          "text": "Jehoshaphat",
-          "tier": "schooler"
-        },
-        {
-          "text": "Manasseh",
-          "tier": "rare"
-        },
-        {
-          "text": "Uzziah",
-          "tier": "rare"
-        },
-        {
-          "text": "Zedekiah",
-          "tier": "rare"
-        },
-        {
-          "text": "Asa",
-          "tier": "rare"
-        },
-        {
-          "text": "Joash",
-          "tier": "rare"
-        },
-        {
-          "text": "Ahaz",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Jehoiakim",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Jehoiachin",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Abijah",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Jehoram",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Ahaziah",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Amaziah",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Jotham",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Amon",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Jehoahaz",
-          "tier": "deepcut"
-        },
-        {
-          "text": "Athaliah",
-          "tier": "krillion"
-        }
-      ]
-    },
-    {
-      "prompt": "Name a past ACF president until 2018",
-      "answers": [
-        {
-          "text": "Riri 26/27",
+          "text": "Osmund Cheung",
           "aliases": [
-            "Ryanna"
-          ],
-          "tier": "plankton"
-        },
-        {
-          "text": "Isabel 25/26",
-          "aliases": [
-            "Isabel"
-          ],
-          "tier": "plankton"
-        },
-        {
-          "text": "Andreas 25/26",
-          "aliases": [
-            "Andreas"
-          ],
-          "tier": "rare"
-        },
-        {
-          "text": "DSO 24/25",
-          "aliases": [
-            "Darolyn",
-            "DSO"
-          ],
-          "tier": "schooler"
-        },
-        {
-          "text": "Saranya 23/24",
-          "aliases": [
-            "Saranya"
-          ],
-          "tier": "rare"
-        },
-        {
-          "text": "Jay 22/23",
-          "aliases": [
-            "Jay"
-          ],
-          "tier": "rare"
-        },
-        {
-          "text": "Matthew Wang 21/22",
-          "aliases": [
-            "Mathew"
-          ],
-          "tier": "deepcut"
-        },
-        {
-          "text": "Courtney 20/21",
-          "aliases": [
-            "Courtney"
-          ],
-          "tier": "deepcut"
-        },
-        {
-          "text": "Micah 19/20",
-          "aliases": [
-            "Micah"
-          ],
-          "tier": "deepcut"
-        },
-        {
-          "text": "Matthew Wong 18/19",
-          "aliases": [
-            "Mathew Wong"
+            "Osmund"
           ],
           "tier": "krillion"
         }
