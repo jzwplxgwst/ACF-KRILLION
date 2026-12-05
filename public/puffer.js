@@ -94,7 +94,7 @@ function ticker(s) {
   const l = s.last; if (!l) return "";
   return l.kind === "hit"
     ? `<p class="tick"><b>${esc(l.name)}</b> said <b>${esc(l.text)}</b> <span class="badge t-${l.tier}">${esc(l.label)}</span> ${pts(l.points)}${l.bonus ? ' <span class="badge life">+1 life ♥</span>' : ""}</p>`
-    : l.kind === "removed" ? `<p class="tick bad"><b>${esc(l.name)}</b> was removed by the host.</p>`
+    : l.kind === "removed" ? `<p class="tick bad"><b>${esc(l.name)}</b> was removed by the host and can rejoin with the same name.</p>`
     : `<p class="tick bad"><b>${esc(l.name)}</b> ran out of time and lost a life${l.label === "Eliminated" ? " — eliminated!" : "."}</p>`;
 }
 // answers claimed so far on this question
@@ -178,7 +178,7 @@ function arena(s, meId) {
     let inner = '<div class="rock empty"></div><div class="nm">open</div>', cls = "";
     if (t) {
       const turn = ph === "question" && s.turn === t.id, dead = ph !== "lobby" && t.lives <= 0;
-      cls = (turn ? " turn" : "") + (dead ? " dead" : "");
+      cls = (turn ? " turn" : "") + (dead ? " dead" : "") + (t.removed ? " away" : "");
       const bub = turn ? `<span class="bub ok">${t.id === meId ? "▶ YOUR TURN" : "▶ turn"}</span>` : "";
       inner = `${bub}<div class="shr">${shrimp(teamColor(s, t.id))}</div><div class="rock"></div>
         <div class="nm ${t.id === meId ? "me" : ""}">${esc(t.name)}</div><div class="lv">${hearts(t.lives, s.maxLives)}</div><div class="sc">${t.score === null ? "?" : t.score}</div>`;

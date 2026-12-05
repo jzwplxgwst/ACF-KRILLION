@@ -39,10 +39,11 @@ const livesLine = s => `<p class="lv">${hearts(mine().lives, s.maxLives)}</p>`;
 
 function render() {
   if (!me || !me.teamId) return;
-  if (!state.teams.some(t => t.id === me.teamId)) { // the host removed our seat (lobby)
+  const meT = state.teams.find(t => t.id === me.teamId);
+  if (!meT || meT.removed) { // the host removed us (lobby: seat deleted; mid-game: taken out of the rotation)
     if (stop) stop(); stop = null;
     me = { code: me.code, name: me.name }; try { localStorage.setItem("dd-me", JSON.stringify(me)); } catch {}
-    return joinForm("The host removed you from the room. Pick a name to join again.");
+    return joinForm("The host removed you from the room. Enter your name again to rejoin.");
   }
   const s = state, a = $("app"), my = s.turn === me.teamId, key = s.phase + s.q + ":" + s.turnN + (my ? "m" : "");
   if (s.phase === "question" && my) {

@@ -1,9 +1,10 @@
 // Krillion Puffer Party: a join-code, turn-based hot-potato trivia game with rarity scoring and lives. No dependencies: run `node server.js`.
 const http = require("http"), fs = require("fs"), path = require("path"), os = require("os"), crypto = require("crypto");
 let PORT = Number(process.env.PORT) || 80; // port 80 gives a short join link; falls back to 3000 if 80 is busy
-const MAX_TEAMS = 8, START_LIVES = 3, BREAK_SECONDS = 10, MAX_STRIKES = 2, LIFE_BONUS_POINTS = 700, TIE_TIERS = ["krillion", "deepcut", "rare"]; // LIFE_BONUS_POINTS: reaching this score earns one extra life (never above START_LIVES). MAX_STRIKES: hearts lost (by anyone) that end a question // each player gets TURN_SECONDS to name an unused answer
-// Seconds per turn: [first question it applies to (1-based), seconds]. 15s for Q1-4, 10s for Q5-9, 8s for Q10-12, 6s from Q13 on.
-const TIMER_SCHEDULE = [[1, 15], [5, 10], [10, 8], [13, 6]];
+const MAX_TEAMS = 8, START_LIVES = 3, BREAK_SECONDS = 10, MAX_STRIKES = 2, LIFE_BONUS_POINTS = 500, TIE_TIERS = ["krillion", "deepcut", "rare"]; // LIFE_BONUS_POINTS: every time a score passes another multiple of this (500, 1000, 1500...) the player earns one extra life, never above START_LIVES. MAX_STRIKES: hearts lost (by anyone) that end a question // each player gets TURN_SECONDS to name an unused answer
+// Seconds per turn: [first question it applies to (1-based), seconds]. Currently 15s for every question.
+// To make it shrink later, add pairs, e.g. [[1, 15], [5, 10], [10, 8]] means 15s for Q1-4, 10s for Q5-9, 8s from Q10 on.
+const TIMER_SCHEDULE = [[1, 15]];
 const turnSecondsFor = qIndex => TIMER_SCHEDULE.filter(([from]) => from <= qIndex + 1).pop()[1]; // qIndex is 0-based
 const PUB = path.join(__dirname, "public");
 const load = () => JSON.parse(fs.readFileSync(path.join(__dirname, "questions.json"), "utf8")); // re-read for each new room
@@ -41,20 +42,21 @@ function view(r) {
   const hide = inQ && r.q === r.data.questions.length - 1, hp = p => hide ? null : p;
   return {
     ver: r.ver, scoresHidden: hide, tieTiers: TIE_TIERS, finalAt: r.finalAt, now: Date.now(), code: r.code, phase: r.phase, q: r.q, total: r.data.questions.length, tiers: r.data.tiers,
-    prompt: q ? q.prompt : null, endsAt: r.endsAt, turnMs: turnSecondsFor(Math.max(0, r.q)) * 1000, turnSecs: turnSecondsFor(Math.max(0, r.q)), nextTurnSecs: turnSecondsFor(r.q + 1), turn: r.turn, turnN: r.turnN,
+    prompt: q ? q.prompt : null, endsAt: r.endsAt, turnMs: turnSecondsFor(Math.max(0, r.q)) * 1000, turnSecs: turnSecondsFor(Math.max(0, r.q)), timerVaries: TIMER_SCHEDULE.length > 1, nextTurnSecs: turnSecondsFor(r.q + 1), turn: r.turn, turnN: r.turnN,
     maxLives: START_LIVES, breakMs: BREAK_SECONDS * 1000, left: q ? q.answers.length - r.used.length : 0,
     used: r.used.map(u => ({ ...u.pub, points: hp(u.pub.points) })), last: r.last && { ...r.last, points: hp(r.last.points) },
     results: r.results.map(x => ({ ...x, points: hp(x.points) })), endReason: r.endReason,
-    teams: [...r.teams.values()].map(t => ({ id: t.id, name: t.name, score: hp(t.score), tc: hp(t.tc), correct: hp(t.correct), lives: t.lives, out: t.out })),
+    teams: [...r.teams.values()].map(t => ({ id: t.id, name: t.name, removed: !!t.removed, score: hp(t.score), tc: hp(t.tc), correct: hp(t.correct), lives: t.lives, out: t.out })),
   };
 }
 function push(r) { r.ver++; const m = `data: ${JSON.stringify(view(r))}\n\n`; for (const c of r.clients) c.write(m); }
 
-const alive = r => [...r.teams.values()].filter(t => t.lives > 0);
+const alive = r => [...r.teams.values()].filter(t => t.lives > 0);           // still in the game (includes removed players who could come back)
+const active = r => [...r.teams.values()].filter(t => t.lives > 0 && !t.removed); // actually taking turns
 // next living player after `fromId` in join order (null = start from the first seat)
 function nextAlive(r, fromId) {
   const ts = [...r.teams.values()], n = ts.length, start = fromId ? ts.findIndex(t => t.id === fromId) : -1;
-  for (let i = 1; i <= n; i++) { const t = ts[(start + i + n) % n]; if (t.lives > 0) return t; }
+  for (let i = 1; i <= n; i++) { const t = ts[(start + i + n) % n]; if (t.lives > 0 && !t.removed) return t; }
   return null;
 }
 function startTurn(r) {
@@ -65,7 +67,7 @@ function startTurn(r) {
 function startQuestion(r) {
   r.phase = "question"; r.used = []; r.results = []; r.last = null; r.endReason = null; r.strikes = 0;
   const cur = r.teams.get(r.turn);
-  if (!cur || cur.lives <= 0) r.turn = nextAlive(r, null).id; // otherwise the rotation just carries on
+  if (!cur || cur.lives <= 0 || cur.removed) r.turn = nextAlive(r, null).id; // otherwise the rotation just carries on
   startTurn(r);
 }
 function reveal(r, reason = "skip") { // question over (every answer found, or host skipped): nobody loses a life
@@ -90,17 +92,19 @@ function finish(r) { clearTimeout(r.timer); r.phase = "final"; r.endsAt = 0; r.f
 // last player standing wins (with a single player, the game runs until they are out)
 function checkOver(r) {
   const n = alive(r).length;
-  if (n === 0 || (r.startN > 1 && n === 1)) { finish(r); return true; }
+  // nobody left to take a turn, or only one player left in the whole game
+  if (active(r).length === 0 || (r.startN > 1 && n === 1)) { finish(r); return true; }
   return false;
 }
-// host removes a player: in the lobby the seat is freed; mid-game the player is eliminated (so the game doesn't wait on them)
+// host removes a player. Lobby: the seat is deleted. Mid-game: the player is taken out of the turn rotation (so nobody waits on them)
+// but keeps their score and hearts, and their name is free again: joining with it puts them (or their new phone) back in their seat.
 function removeTeam(r, id) {
   const t = r.teams.get(id);
   if (!t || r.phase === "final") return;
   if (r.phase === "lobby") { r.teams.delete(id); return push(r); }
-  if (t.lives <= 0) return; // already out
+  if (t.lives <= 0 || t.removed) return; // already out / already removed
   const wasTurn = r.phase === "question" && r.turn === id;
-  t.lives = 0; t.out = ++r.outN;
+  t.removed = true;
   r.last = { n: ++r.eventN, at: Date.now(), teamId: id, name: t.name, kind: "removed", text: "", label: "Removed", points: null, tier: null };
   if (checkOver(r)) return;
   if (wasTurn) return advance(r);
@@ -111,7 +115,8 @@ function resetRoom(r) {
   if (r.phase !== "final") return;
   clearTimeout(r.timer);
   try { r.data = load(); } catch {} // pick up any question edits; keep the old set if the file is broken
-  for (const t of r.teams.values()) { t.score = 0; t.lives = START_LIVES; t.out = 0; t.tc = {}; t.correct = 0; t.bonusUsed = false; }
+  for (const [id, t] of r.teams) if (t.removed) r.teams.delete(id); // removed players have left the room
+  for (const t of r.teams.values()) { t.score = 0; t.lives = START_LIVES; t.out = 0; t.tc = {}; t.correct = 0; t.bonusTier = 0; }
   Object.assign(r, { phase: "lobby", q: -1, turn: null, strikes: 0, finalAt: 0, last: null, endReason: null, outN: 0, startN: 0, endsAt: 0, used: [], results: [] });
   push(r);
 }
@@ -176,6 +181,7 @@ const server = http.createServer(async (req, res) => {
       if (!norm(name)) return send(res, 400, { error: "Use some letters or numbers in your team name." });
       let t = [...r.teams.values()].find(t => norm(t.name) === norm(name));
       // names are unique: someone else's name is refused, unless it's the same device coming back (it sends its saved teamId)
+      if (t && t.removed) { t.removed = false; push(r); return send(res, 200, { code: r.code, teamId: t.id, name: t.name }); } // back into their seat
       if (t && b.teamId !== t.id) return send(res, 400, { error: "That name is already taken. Choose another name." });
       if (!t) {
         if (r.phase !== "lobby") return send(res, 400, { error: "That game already started." });
@@ -188,16 +194,18 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === "/api/answer") {
       const t = r.teams.get(b.teamId), text = String(b.text || "").trim().slice(0, 80);
       if (!t || r.phase !== "question" || !text) return send(res, 400, { error: "Answers are closed." });
-      if (r.turn !== t.id) return send(res, 400, { error: "It's not your turn." });
+      if (t.removed || r.turn !== t.id) return send(res, 400, { error: "It's not your turn." });
       const q = r.data.questions[r.q], hit = findAnswer(q, text);
       if (!hit) return send(res, 400, { error: "Not on the list. Try another!" });
       const idx = q.answers.indexOf(hit);
       if (r.used.some(u => u.idx === idx)) return send(res, 400, { error: "Already used. Try another!" });
       const tier = r.data.tiers[hit.tier];
       t.score += tier.points; t.correct++; t.tc[hit.tier] = (t.tc[hit.tier] || 0) + 1; // stats for the final tie-breakers
-      // reaching LIFE_BONUS_POINTS (once) earns one extra life, capped at the starting number of lives
+      // each time the score passes another multiple of LIFE_BONUS_POINTS: +1 life, capped at the starting number of lives.
+      // (Passing a milestone at full hearts earns nothing, and it is not saved for later.)
       let bonus = false;
-      if (!t.bonusUsed && t.score >= LIFE_BONUS_POINTS) { t.bonusUsed = true; if (t.lives < START_LIVES) { t.lives++; bonus = true; } }
+      const milestone = Math.floor(t.score / LIFE_BONUS_POINTS);
+      if (milestone > (t.bonusTier || 0)) { const before = t.lives; t.bonusTier = milestone; t.lives = Math.min(START_LIVES, t.lives + 1); bonus = t.lives > before; }
       r.used.push({ idx, by: t.id, pub: { text: hit.text, by: t.name, tier: hit.tier, label: tier.label, points: tier.points } });
       r.last = { n: ++r.eventN, at: Date.now(), bonus, teamId: t.id, name: t.name, kind: "hit", text: hit.text, tier: hit.tier, label: tier.label, points: tier.points };
       send(res, 200, { ok: true });

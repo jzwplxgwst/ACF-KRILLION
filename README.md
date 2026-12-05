@@ -59,13 +59,13 @@ Keep both terminals open during the game, and close the tunnel with `Ctrl+C` whe
 3. Teams take turns, one at a time, in the order they joined. On your turn, type an answer from the list that nobody has used yet. A wrong or already-used answer lets you try again, and small typos on longer answers are forgiven.
 4. If your timer runs out, you lose a heart.
 5. Everyone starts with 3 hearts. Run out and you're eliminated, but you can keep watching.
-6. The timer shrinks as the game goes on: 15 seconds for questions 1-4, then 10 (questions 5-9), 8 (10-12), and 6 from question 13.
+6. Every turn has the same 15-second timer, on every question.
 
 ### Scoring
 
 - Each answer scores by rarity: Plankton 10, Schooler 30, Rare 60, Deep Cut 85, One in a Krillion 100.
 - A "One in a Krillion" answer triggers a golden celebration on every screen.
-- Reach 700 points and you earn one extra heart, once per game. You can never go above 3 hearts, so if you're already at full hearts when you hit 700, the bonus is used up with no effect.
+- Every time your score passes another multiple of 500 (500, 1000, 1500, and so on), you earn one extra heart. You can never go above 3 hearts, so if you're already at full hearts when you pass a milestone, that bonus is lost (it is not saved for later). If you've lost a heart by the next milestone, you get one back.
 
 ### When a question ends
 
@@ -87,27 +87,27 @@ After a question ends, a 10-second countdown runs and the next question starts b
 
 - **Don't close or refresh the host tab during a game.** The game lives on the server, but the host screen is how you control it. If the tab is closed or refreshed by accident, reopen the same host address **in the same browser** and it picks the same room back up (same code, same scores). The browser also asks "Leave site?" before you close or refresh the tab while a game is running. This only works if the server is still running: restarting the server erases every room.
 - **Host buttons:** *Skip wait* starts the next question early, and *Skip question* ends the current question with nobody losing a heart.
-- **Removing a player:** in the lobby, each player has a **Remove** button, which frees their seat and name (the removed phone is sent back to the join screen). During a game, open **Host tools** at the bottom of the host screen and press **Remove**. A removed player is eliminated, so the game doesn't wait on someone who has left. You'll be asked to confirm first.
+- **Removing a player:** in the lobby, each player has a **Remove** button, which frees their seat and name (the removed phone is sent back to the join screen). During a game, open **Host tools** at the bottom of the host screen and press **Remove** (you'll be asked to confirm). A removed player is skipped in the turn order, so the game doesn't wait on someone who has left, but they keep their score and hearts. Their name is free again: anyone who joins with that name (the same person, or the same person on a new phone) steps back into that seat. If everyone has been removed, the game ends.
 - **Starting over:** after the final screen, press **Play again**. It goes back to the lobby with the same room code and the same players, with scores and hearts reset, so nobody has to rejoin. Add or remove players, then press **Start the party**. Question changes in `questions.json` are picked up too. **New room (new code)** on the final screen, or **End game & start a new room** in Host tools, makes a completely fresh room instead (everyone has to join again).
-- **Names and reconnecting:** if a phone locks or the page refreshes, it remembers its seat and reclaims its own name automatically. A different phone or a cleared browser can't take over an existing name. In a game that has already started, new players can't join, so a player whose phone dies can't be replaced.
+- **Names and reconnecting:** if a phone locks or the page refreshes, it remembers its seat and reclaims its own name automatically. A different phone or a cleared browser can't take over an existing name, unless the host has removed that player first (see above), which is how you move a player to a new phone. In a game that has already started, brand-new players can't join.
 
 ## Customizing
 
 **Settings** are at the top of `server.js`:
 
 ```js
-const MAX_TEAMS = 8, START_LIVES = 3, BREAK_SECONDS = 10, MAX_STRIKES = 2, LIFE_BONUS_POINTS = 700, TIE_TIERS = ["krillion", "deepcut", "rare"];
+const MAX_TEAMS = 8, START_LIVES = 3, BREAK_SECONDS = 10, MAX_STRIKES = 2, LIFE_BONUS_POINTS = 500, TIE_TIERS = ["krillion", "deepcut", "rare"];
 ```
 
 | Setting | Meaning |
 | --- | --- |
 | `MAX_TEAMS` | Seats in the room (the arena is drawn for 8, so keep it at 8 or below) |
-| `TIMER_SCHEDULE` | Seconds per turn by question number, as `[first question, seconds]` pairs (just below the settings line) |
+| `TIMER_SCHEDULE` | Seconds per turn by question number, as `[first question, seconds]` pairs (just below the settings line). Currently one entry: 15 seconds for every question. Add pairs to make it shrink, e.g. `[[1, 15], [5, 10]]` |
 | `START_LIVES` | Hearts each player starts with |
 | `BREAK_SECONDS` | Countdown between questions |
 | `MAX_STRIKES` | Hearts lost in one question that end that question |
 | `TIE_TIERS` | Tier names (from `questions.json`) compared in order when scores tie, before total correct answers |
-| `LIFE_BONUS_POINTS` | Score that earns a one-time extra life (never above `START_LIVES`) |
+| `LIFE_BONUS_POINTS` | Every multiple of this score earns an extra life (never above `START_LIVES`) |
 
 The pause between final-screen reveals is `FINAL_STEP_MS` in `public/puffer.js` (4000 = 4 seconds).
 
