@@ -53,7 +53,7 @@ Stop the game with `Ctrl+C` in the terminal.
 Keep both terminals open during the game, and close the tunnel with `Ctrl+C` when you're done. There's no login, so anyone with the link can create their own room. Don't post it publicly. Through a tunnel, screens may take a second or two to load at first and then update about every 0.7 seconds.
 
 ## How to play
-
+![alt text](image.png)
 1. The host opens the host screen. Everyone else opens the join link on their phone, enters the 4-letter room code and picks a team name (names must be unique). Up to 8 teams can play.
 2. Each question is a "Name a..." prompt with a hidden list of answers.
 3. Teams take turns, one at a time, in the order they joined. On your turn, type an answer from the list that nobody has used yet. A wrong or already-used answer lets you try again, and small typos on longer answers are forgiven.
